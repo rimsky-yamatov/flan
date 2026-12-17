@@ -402,3 +402,20 @@ static void template_params(Parser *p, Vec *out) {
 static void func_params(Parser *p, Func *f) {
   want(p, "(");
   if (eat(p, ")")) return;
+  if (eat(p, "<")) {
+    f->borrow = name(p);
+    want(p, ">");
+    want(p, ")");
+    return;
+  }
+  do {
+    Param *a = xalloc(sizeof *a);
+    a->type = bracket_type(p);
+    /* the name may be omitted: it becomes $argN */
+    a->name = cur(p)->kind == T_ID ? name(p) : fmt("$arg%d", f->params.n);
+    if (eat(p, "=")) a->def = expr(p);
+    push(&f->params, a);
+  } while (eat(p, ","));
+  want(p, ")");
+}
+
