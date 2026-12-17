@@ -87,3 +87,21 @@ static Val field_address(Ctx *c, Val obj, const char *nm, int line) {
   return p;
 }
 
+/* address of an assignable expression; `.t` is the type stored there */
+Val gen_address(Ctx *c, Node *e) {
+  if (e->kind == E_NAME) {
+    Var *v = lookup(c, e->s);
+    if (v) {
+      Val a = var_address(c, v);
+      a.t = v->type;
+      return a;
+    }
+    Var *self = lookup(c, "$this");
+    if (self) return field_address(c, load_at(c, var_address(c, self), self->type), e->s, e->line);
+    die(e->line, "unknown variable '%s'", e->s);
+  }
+  if (e->kind == E_MEMBER) return field_address(c, gen_expr(c, e->a, NULL), e->s, e->line);
+  die(e->line, "expression is not assignable");
+  return (Val){"", t_void};
+}
+
