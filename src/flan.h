@@ -38,3 +38,17 @@ enum {
 };
 typedef struct Node Node;
 typedef struct Func Func;
+struct Node {
+  int kind, line;
+  char *s;        /* name or operator */
+  int len;        /* string literal length */
+  long long i;
+  double f;
+  Type *type;     /* declared / cast type */
+  Node *a, *b;
+  Vec list;       /* arguments, statements, case values */
+  Vec alt;        /* else branch, case bodies */
+  Vec targs;      /* explicit template arguments */
+  Func *fn;
+  Class *cls;
+};
