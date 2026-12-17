@@ -158,3 +158,19 @@ static void for_stmt(Ctx *c, Node *s) {
   jump(c, head);
   label(c, head);
   Val i = load_at(c, var_address(c, idx), t_int);
+  Val q = load_at(c, var_address(c, seq), seq->type);
+  Val n = list ? load_at(c, offset(c, q, 0), t_int) : q;
+  Val lt = value(c, t_bool, "slt.i64 %s, %s", i.r, n.r);
+  ins(c, "brif %s, L%d(), L%d()", lt.r, body, out);
+  label(c, body);
+  if (list) {
+    Val two[2] = {q, i};
+    Val p = call_named(c, t_int, "f___at", 2, two);
+    Val x = load_at(c, offset(c, p, 0), it->type);
+    store_at(c, var_address(c, it), x);
+  } else {
+    store_at(c, var_address(c, it), i);
+  }
+  loop_body(c, &s->list, out, next);
+  jump(c, next);
+  label(c, next);
