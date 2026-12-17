@@ -93,3 +93,9 @@ static Type *bracket_type(Parser *p) {
 static void call_args(Parser *p, Vec *out) {
   want(p, ":");
   want(p, "(");
+  if (eat(p, ")")) return;
+  do push(out, expr(p));
+  while (eat(p, ","));
+  want(p, ")");
+}
+
