@@ -18,3 +18,22 @@ static void emit(Lexer *l, int kind, const char *s, int len) {
   t->len = len;
 }
 
+/* `#- ... -#` comments nest; the number of dashes does not matter. */
+static void block_comment(Lexer *l) {
+  int depth = 0;
+  do {
+    if (l->p[0] == '#' && l->p[1] == '-') {
+      depth++;
+      l->p += 2;
+      while (*l->p == '-' && l->p[1] != '#') l->p++;
+    } else if (l->p[0] == '-' && l->p[1] == '#') {
+      depth--;
+      l->p += 2;
+    } else {
+      if (!*l->p) die(l->line, "unterminated comment");
+      if (*l->p == '\n') l->line++;
+      l->p++;
+    }
+  } while (depth > 0);
+}
+
