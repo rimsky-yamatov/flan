@@ -257,3 +257,4 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
   case E_CAST: return cast(c, e);
   case E_UN: return unary(c, e);
   case E_BIN: return binary(c, e);
+  case E_CALL: return gen_call(c, e);
