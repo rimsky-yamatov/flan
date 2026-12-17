@@ -252,3 +252,13 @@ static Node *unary(Parser *p) {
   return postfix(p);
 }
 
+static int precedence(Parser *p) {
+  static const struct { const char *op; int prec; } tab[] = {
+      {"||", 1}, {"or", 1}, {"&&", 2}, {"and", 2}, {"==", 3}, {"!=", 3}, {":==", 3}, {":!=", 3},
+      {"<", 4}, {">", 4}, {"<=", 4}, {">=", 4}, {"+", 5}, {"-", 5}, {"*", 6}, {"/", 6}, {"%", 6}};
+  if (cur(p)->kind != T_PUNCT && cur(p)->kind != T_ID) return 0;
+  for (size_t i = 0; i < sizeof tab / sizeof *tab; i++)
+    if (is(p, tab[i].op)) return tab[i].prec;
+  return 0;
+}
+
