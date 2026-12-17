@@ -342,3 +342,12 @@ Val gen_call(Ctx *c, Node *e) {
     Func *m = select_func(&cands, n, av, self ? -1 : 1, &e->targs, &c->tenv, e->line);
     return invoke(c, m, self ? &sv : NULL, n, av, e->line);
   }
+  for (int i = 0; i < prog->funcs.n; i++) {
+    Func *g = prog->funcs.d[i];
+    if (!strcmp(g->name, f->s)) push(&cands, g);
+  }
+  if (!cands.n) die(e->line, "unknown function '%s'", f->s);
+  int n = gen_args(c, &e->list, av);
+  Func *g = select_func(&cands, n, av, -1, &e->targs, &c->tenv, e->line);
+  return invoke(c, g, NULL, n, av, e->line);
+}
