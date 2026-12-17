@@ -232,3 +232,19 @@ static void return_value(Ctx *c, Val v) {
   label(c, c->nlabel++);
 }
 
+static void return_stmt(Ctx *c, Node *e, int line) {
+  Val v;
+  Var *keep = NULL;
+  if (e && c->ret->kind != Y_VOID) {
+    v = gen_expr(c, e, c->ret);
+    if (c->ret->kind == Y_FUNC && v.t->kind == Y_FUNC) v.t = c->ret;
+    v = convert(c, v, c->ret, line);
+    if (e->kind == E_NAME) keep = lookup(c, e->s);
+  } else {
+    if (e) gen_expr(c, e, NULL);
+    v = konst(c, t_int, 0);
+  }
+  destroy_from(c, 0, keep);
+  return_value(c, v);
+}
+
