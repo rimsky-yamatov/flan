@@ -43,3 +43,7 @@ pip install ziglang
 sh scripts/dist.sh        # dist/<triple>/flanc
 ```
 
+## ドキュメント
+
+- [対応している言語機能と制限](docs/language.md)
+- [内部構成](docs/internals.md)
