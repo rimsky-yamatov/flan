@@ -230,3 +230,8 @@ static Val cast(Ctx *c, Node *e) {
   return convert(c, v, t, e->line);
 }
 
+static Val name_value(Ctx *c, Node *e) {
+  Val a = gen_address(c, e);
+  return check_weak(c, load_at(c, a, a.t));
+}
+
