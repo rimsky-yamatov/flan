@@ -331,3 +331,4 @@ static Node *statement(Parser *p) {
     p->i = save;
     if (decl) return var_decl(p);
   }
+  if (eat(p, "if")) return if_stmt(p);
