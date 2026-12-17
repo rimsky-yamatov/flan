@@ -28,3 +28,15 @@ static const char *host_target(void) {
 #endif
 }
 
+static void usage(void) {
+  fputs("usage: flanc [options] file.flan\n"
+        "  -o FILE          output file\n"
+        "  --target NAME    x86_64-linux aarch64-linux riscv64-linux\n"
+        "                   x86_64-windows x86_64-macos aarch64-macos\n"
+        "  -O0 | -O         disable / enable optimisation (default: -O)\n"
+        "  --emit-ir        write Raicho textual IR instead of an executable\n"
+        "  --unittest       call every @unittest before the program\n"
+        "  --version\n", stderr);
+  exit(2);
+}
+
