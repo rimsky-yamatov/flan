@@ -82,3 +82,23 @@ Val convert(Ctx *c, Val v, Type *to, int line) {
   return v;
 }
 
+Val to_string(Ctx *c, Val v, int line) {
+  Val r;
+  if (v.t->kind == Y_STR) return v;
+  if (v.t->kind == Y_INT || v.t->kind == Y_FLOAT) {
+    Vec cands = {0};
+    for (int i = 0; i < prog->funcs.n; i++) {
+      Func *f = prog->funcs.d[i];
+      if (!strcmp(f->name, v.t->kind == Y_INT ? "__itoa" : "__ftoa")) push(&cands, f);
+    }
+    r = invoke(c, cands.d[0], NULL, 1, &v, line);
+  } else if (v.t->kind == Y_BOOL) {
+    Val a = str_lit(c, "true", 4), b = str_lit(c, "false", 5);
+    Val z = value(c, t_bool, "ne.i64 %s, 0", v.r);
+    r = value(c, t_str, "select.i64 %s, %s, %s", z.r, a.r, b.r);
+  } else {
+    die(line, "cannot convert %s to string", type_name(v.t));
+  }
+  r.t = t_str;
+  return r;
+}
