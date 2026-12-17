@@ -22,3 +22,4 @@ enum { T_EOF, T_NL, T_ID, T_INT, T_FLOAT, T_STR, T_PUNCT };
 typedef struct { int kind, line; char *s; int len; } Tok;
 Tok *lex(const char *src);
 
+/* types */
