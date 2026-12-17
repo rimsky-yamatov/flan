@@ -320,3 +320,6 @@ static Node *switch_stmt(Parser *p) {
   return n;
 }
 
+/* declarations, control flow, assignments and expression statements */
+static Node *statement(Parser *p) {
+  Node *n;
