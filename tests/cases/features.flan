@@ -1,0 +1,133 @@
+## 交換演算子と参照
+[int]: a <- 10
+[int]: b <- 20
+a <=> b
+assert:( a == 20 and b == 10 )
+
+class P
+    [int]: m_Value
+    def @init:( [int]value )
+        m_Value <- value
+    end
+end
+[ref:P]: a0 <- [P].@new:( 0 )
+[ref:P]: a1 <- [P].@new:( 1 )
+a0 = a1
+a1.m_Value = 2
+assert:( a0.m_Value == 1 )
+assert:( a1.m_Value == 2 )
+a0 := a1
+a0.m_Value = 3
+assert:( a0 :== a1 )
+assert:( a1.m_Value == 3 )
+
+## キャプチャはコピー
+[int]: value <- 11
+[auto]: f <- def:[int]() value += 1; value end
+assert:( f:() == 12 )
+assert:( f:() == 13 )
+assert:( value == 11 )
+
+## static と非static の同名関数
+class S
+    def func:[string]()
+        'func:()'
+    end
+    def func:[string]() |static|
+        'static'
+    end
+end
+[S]: s
+assert:( s.func:() == 'func:()' )
+assert:( [S].func:() == 'static' )
+
+## 流用テンプレート / $args
+def hoge:[string]([int]a)
+    'int'
+end
+def hoge:[string]([bool]a)
+    'bool'
+end
+def wrap:[string](<hoge>)
+    hoge:($args)
+end
+assert:( wrap:( 3 ) == 'int' )
+assert:( wrap:( true ) == 'bool' )
+def sum3:[int]([int],[int],[int])
+    $arg0 + $arg1 + $arg2
+end
+def fwd:[int]([int],[int],[int])
+    sum3:( $args )
+end
+assert:( fwd:(1, 2, 3) == 6 )
+
+## テンプレート引数の推論
+def tf<T,T2=bool,T3>:([T]a,[T3]t3)
+    assert:([T].@typeinfo:()  == [int].@typeinfo:() )
+    assert:([T2].@typeinfo:() == [bool].@typeinfo:() )
+    assert:([T3].@typeinfo:() == [stringliteral].@typeinfo:() )
+end
+tf:( 1, '' )
+tf<int,bool,stringliteral>:( 1, '' )
+
+## 仮想関数
+class Animal
+    def cry:[string]()
+        '...'
+    end
+    def say:[string]()
+        'says ' + cry:()
+    end
+end
+class Dog : [Animal]
+    def cry:[string]() |override|
+        'bow'
+    end
+end
+[ref:Animal]: an <- [Dog].@new:()
+assert:( an.say:() == 'says bow' )
+
+## 弱参照
+[wref:P]: w <- a1
+assert:( w :!= null )
+
+## 再帰, break, continue, float
+def fib:[int]([int]n)
+    if n < 2
+        return n
+    end
+    fib:(n - 1) + fib:(n - 2)
+end
+print:( fib:(25) )
+[int]: total
+for k in 100
+    if k % 2 == 1
+        continue
+    elif k > 10
+        break
+    end
+    total += k
+end
+print:( total )
+[float]: x <- 7
+print:( x / 2 )
+print:( -0.5 * 3 )
+print:( [int](x * 1.5) )
+print:( -9223372036854775807 )
+print:( 'ok' + true )
+
+## ループ変数を持つファイバー
+class Acc
+    [int]: sum
+end
+[Acc]: acc
+[fiber]: gen <- def:()
+    for n in 3
+        acc.sum += n + 1
+        yield
+    end
+end
+while acc.sum < 6
+    gen.resume:()
+end
+print:( acc.sum )
