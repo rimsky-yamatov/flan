@@ -138,3 +138,8 @@ const char *flan_prelude =
     "  end\n"
     "  __peek:(l + 16) + i * 8\n"
     "end\n"
+    "def __clone:[int]([int]o, [int]n)\n"
+    "  [int]: c <- __alloc:(n)\n"
+    "  __copy:(c, o, n)\n"
+    "  c\n"
+    "end\n";
