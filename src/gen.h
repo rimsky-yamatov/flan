@@ -31,3 +31,4 @@ Val value(Ctx *c, Type *t, const char *f, ...);
 Val konst(Ctx *c, Type *t, long long v);
 void label(Ctx *c, int l);
 void jump(Ctx *c, int l);
+void branch(Ctx *c, Val cond, int yes, int no);
