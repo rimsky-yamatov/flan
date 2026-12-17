@@ -50,3 +50,4 @@ Val to_string(Ctx *c, Val v, int line);
 Bind *bind(const char *name, Type *t);
 
 /* classes (class.c) */
+Class *find_class(const char *name);
