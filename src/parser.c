@@ -33,3 +33,5 @@ static char *name(Parser *p) {
   return p->t[p->i++].s;
 }
 
+static void skip_nl(Parser *p) { while (cur(p)->kind == T_NL) p->i++; }
+
