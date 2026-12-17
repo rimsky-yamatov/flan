@@ -401,3 +401,4 @@ static void template_params(Parser *p, Vec *out) {
 
 static void func_params(Parser *p, Func *f) {
   want(p, "(");
+  if (eat(p, ")")) return;
