@@ -110,3 +110,15 @@ static void swap_stmt(Ctx *c, Node *s) {
   store_at(c, b, x);
 }
 
+static void if_stmt(Ctx *c, Node *s) {
+  int yes = c->nlabel++, no = c->nlabel++, out = c->nlabel++;
+  branch(c, convert(c, gen_expr(c, s->a, t_bool), t_bool, s->line), yes, no);
+  label(c, yes);
+  gen_block(c, &s->list);
+  jump(c, out);
+  label(c, no);
+  gen_block(c, &s->alt);
+  jump(c, out);
+  label(c, out);
+}
+
