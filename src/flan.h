@@ -18,3 +18,4 @@ typedef struct { char *d; size_t n, cap; } Str;
 void sput(Str *s, const char *f, ...);
 
 /* lexer */
+enum { T_EOF, T_NL, T_ID, T_INT, T_FLOAT, T_STR, T_PUNCT };
