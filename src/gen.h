@@ -64,3 +64,4 @@ Func *select_func(Vec *cands, int n, Val *args, int want_static, Vec *targs, Vec
 Val invoke(Ctx *c, Func *f, Val *self, int n, Val *args, int line);
 Val gen_call(Ctx *c, Node *e);
 
+/* expressions, statements, lambdas */
