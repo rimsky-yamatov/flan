@@ -219,3 +219,7 @@ static Val cast(Ctx *c, Node *e) {
   Type *t = resolve(e->type, &c->tenv, e->line);
   Val v = gen_expr(c, e->a, t);
   if (t->kind == Y_STR) return to_string(c, v, e->line);
+  if (t->kind == Y_INT && v.t->kind == Y_FLOAT) {
+    Val x = value(c, t_float, "bitcast.f64 %s", v.r);
+    return value(c, t_int, "fptosi.i64 %s", x.r);
+  }
