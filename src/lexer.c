@@ -37,3 +37,21 @@ static void block_comment(Lexer *l) {
   } while (depth > 0);
 }
 
+static void string_lit(Lexer *l) {
+  char q = *l->p++;
+  Str s = {0};
+  int n = 0;
+  sput(&s, "%s", "");
+  while (*l->p && *l->p != q) {
+    char c = *l->p++;
+    if (c == '\n') die(l->line, "newline in string literal");
+    if (c == '\\' && *l->p) {
+      c = *l->p++;
+      if (c == 'n') c = '\n';
+      else if (c == 't') c = '\t';
+      else if (c == 'r') c = '\r';
+      else if (c == '0') c = 0;
+    }
+    sput(&s, "%c", c);
+    n++;
+  }
