@@ -113,3 +113,17 @@ static void unit_tests(Ctx *c) {
   }
 }
 
+/* top-level statements become `main`; queued functions follow */
+char *compile_program(Program *p, int unittest) {
+  prog = p;
+  for (int i = 0; i < p->classes.n; i++) push(&classes, p->classes.d[i]);
+  for (int i = 0; i < classes.n; i++) {
+    Class *k = classes.d[i];
+    if (!k->tparams.n && !k->is_trait) layout_class(k);
+  }
+  for (int i = 0; i < p->funcs.n; i++) declare_func(p->funcs.d[i]);
+  Ctx m = {0};
+  m.is_main = 1;
+  m.brk = m.cont = -1;
+  m.ret = t_void;
+  if (unittest) unit_tests(&m);
