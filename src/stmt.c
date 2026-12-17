@@ -248,3 +248,13 @@ static void return_stmt(Ctx *c, Node *e, int line) {
   return_value(c, v);
 }
 
+static void yield_stmt(Ctx *c, Node *s) {
+  if (!c->is_fiber) die(s->line, "yield is only allowed directly inside a fiber body");
+  int state = ++c->nstate;
+  Val a = value(c, t_int, "slotaddr 0");
+  Val env = load_at(c, a, t_int);
+  store_at(c, offset(c, env, 8), konst(c, t_int, state));
+  ins(c, "ret %s", konst(c, t_int, 0).r);
+  sput(&c->body, "R%d():\n", state);
+}
+
