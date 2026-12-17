@@ -296,3 +296,15 @@ void gen_block(Ctx *c, Vec *stmts) {
   c->is_main = was_main;
 }
 
+/* function body: the last expression is the implicit return value */
+void gen_body(Ctx *c, Vec *stmts) {
+  for (int i = 0; i < stmts->n; i++) {
+    Node *s = stmts->d[i];
+    if (i == stmts->n - 1 && s->kind == S_EXPR && c->ret->kind != Y_VOID) {
+      return_stmt(c, s->a, s->line);
+      return;
+    }
+    gen_stmt(c, s);
+  }
+  return_stmt(c, NULL, 0);
+}
