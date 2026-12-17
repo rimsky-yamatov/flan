@@ -77,3 +77,7 @@ static Type *type(Parser *p) {
   else if (!strncmp(n, "func", 4) && strstr(n, "_obj")) t = mktype(Y_FUNC, n);
   else t = mktype(Y_NAME, n);
   t->mode = mode;
+  if (eat(p, "<")) type_args(p, &t->args);
+  return t;
+}
+
