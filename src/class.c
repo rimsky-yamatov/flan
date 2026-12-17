@@ -182,3 +182,21 @@ static void init_fields(Ctx *c, Class *k, Val obj) {
   }
 }
 
+/* allocate, set the header, initialise fields, run @init */
+Val construct(Ctx *c, Class *k, Vec *args, int line) {
+  layout_class(k);
+  Val size = konst(c, t_int, k->nslots * 8);
+  Val obj = call_named(c, t_int, "rt_alloc", 1, &size);
+  Val vt = value(c, t_int, "globaladdr @%s", k->vsym);
+  store_at(c, offset(c, obj, 0), value(c, t_int, "ptrtoint.i64 %s", vt.r));
+  store_at(c, offset(c, obj, 8), konst(c, t_int, 1));
+  init_fields(c, k, obj);
+  Type *t = mktype(Y_CLASS, k->name);
+  t->cls = k;
+  obj.t = t;
+  Vec inits = {0};
+  for (Class *s = k; s && !inits.n; s = s->base)
+    for (int i = 0; i < s->methods.n; i++) {
+      Func *f = s->methods.d[i];
+      if (!strcmp(f->name, "@init")) push(&inits, f);
+    }
