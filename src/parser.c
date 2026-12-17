@@ -242,3 +242,13 @@ static Node *postfix(Parser *p) {
 }
 
 static Node *unary(Parser *p) {
+  if (is(p, "-") || is(p, "!") || is(p, "not")) {
+    Node *n = node(p, E_UN);
+    n->s = fmt("%s", is(p, "-") ? "-" : "!");
+    p->i++;
+    n->a = unary(p);
+    return n;
+  }
+  return postfix(p);
+}
+
