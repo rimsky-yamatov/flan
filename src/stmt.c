@@ -268,3 +268,4 @@ static void break_stmt(Ctx *c, Node *s) {
 
 void gen_stmt(Ctx *c, Node *s) {
   switch (s->kind) {
+  case S_VAR: var_stmt(c, s); break;
