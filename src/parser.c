@@ -349,3 +349,8 @@ static Node *statement(Parser *p) {
     return n;
   }
   if (eat(p, "switch")) return switch_stmt(p);
+  if (is(p, "def") && p->t[p->i + 1].kind == T_ID) {
+    n = node(p, S_DEF);
+    n->fn = func_decl(p, NULL);
+    return n;
+  }
