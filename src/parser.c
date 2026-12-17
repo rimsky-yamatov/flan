@@ -348,3 +348,4 @@ static Node *statement(Parser *p) {
     want(p, "end");
     return n;
   }
+  if (eat(p, "switch")) return switch_stmt(p);
