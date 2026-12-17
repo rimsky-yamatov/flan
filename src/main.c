@@ -12,3 +12,19 @@ static const Target targets[] = {
     {"x86_64-macos", RCH_EXE_MACHO, ""},   {"aarch64-macos", RCH_EXE_MACHO, ""},
 };
 
+static const char *host_target(void) {
+#if defined(_WIN32)
+  return "x86_64-windows";
+#elif defined(__APPLE__) && (defined(__aarch64__) || defined(__arm64__))
+  return "aarch64-macos";
+#elif defined(__APPLE__)
+  return "x86_64-macos";
+#elif defined(__aarch64__)
+  return "aarch64-linux";
+#elif defined(__riscv)
+  return "riscv64-linux";
+#else
+  return "x86_64-linux";
+#endif
+}
+
