@@ -364,3 +364,8 @@ static Node *statement(Parser *p) {
     n->cls = class_decl(p, 1);
     return n;
   }
+  if (eat(p, "return")) {
+    n = node(p, S_RETURN);
+    if (cur(p)->kind != T_NL && !is(p, "end")) n->a = expr(p);
+    return n;
+  }
