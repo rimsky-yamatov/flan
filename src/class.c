@@ -20,3 +20,18 @@ static Func *clone_method(Func *f, Class *owner, Vec *tenv) {
   return g;
 }
 
+/* `testTemplate<int>` is an ordinary class with its parameters bound */
+Class *instantiate_class(Class *c, Vec *targs, Vec *tenv, int line) {
+  Str key = {0};
+  Vec env = {0};
+  sput(&key, "%s<", c->name);
+  for (int i = 0; i < c->tparams.n; i++) {
+    Param *tp = c->tparams.d[i];
+    Type *a = i < targs->n ? targs->d[i] : tp->type;
+    if (!a) die(line, "missing template argument '%s' of %s", tp->name, c->name);
+    a = resolve(a, tenv, line);
+    push(&env, bind(tp->name, a));
+    sput(&key, "%s%s", i ? "," : "", type_name(a));
+  }
+  sput(&key, ">");
+  Class *k = find_class(key.d);
