@@ -249,3 +249,8 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
   }
   case E_NAME:
   case E_MEMBER: return name_value(c, e);
+  case E_THIS: {
+    Var *v = lookup(c, "$this");
+    if (!v) die(e->line, "$this outside a method");
+    return load_at(c, var_address(c, v), v->type);
+  }
