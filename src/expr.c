@@ -254,3 +254,4 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
     if (!v) die(e->line, "$this outside a method");
     return load_at(c, var_address(c, v), v->type);
   }
+  case E_CAST: return cast(c, e);
