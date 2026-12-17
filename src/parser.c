@@ -262,3 +262,19 @@ static int precedence(Parser *p) {
   return 0;
 }
 
+/* precedence climbing */
+static Node *binary(Parser *p, int min) {
+  Node *lhs = unary(p);
+  for (;;) {
+    int prec = precedence(p);
+    if (prec < min || !prec) return lhs;
+    Node *n = node(p, E_BIN);
+    n->s = p->t[p->i++].s;
+    if (!strcmp(n->s, "and")) n->s = "&&";
+    if (!strcmp(n->s, "or")) n->s = "||";
+    n->a = lhs;
+    n->b = binary(p, prec + 1);
+    lhs = n;
+  }
+}
+
