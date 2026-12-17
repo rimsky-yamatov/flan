@@ -21,3 +21,4 @@ struct Ctx {
   int brk, cont, loopmark;  /* innermost loop */
 };
 
+extern Program *prog;
