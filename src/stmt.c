@@ -82,3 +82,23 @@ static void assign_stmt(Ctx *c, Node *s) {
     store_at(c, addr, v);
     return;
   }
+  if (!strcmp(s->s, "=") && t->kind == Y_CLASS) {
+    Val src = convert(c, gen_expr(c, s->b, t), t, s->line);
+    Val dst = load_at(c, addr, t);
+    Val n = konst(c, t_int, (t->cls->nslots - 2) * 8);
+    ins(c, "memcpy %s, %s, %s", offset(c, dst, 16).r, offset(c, src, 16).r, n.r);
+    return;
+  }
+  Node *rhs = s->b;
+  if (strcmp(s->s, "=")) {
+    Node *bin = xalloc(sizeof *bin);
+    bin->kind = E_BIN;
+    bin->line = s->line;
+    bin->s = fmt("%c", s->s[0]);
+    bin->a = s->a;
+    bin->b = s->b;
+    rhs = bin;
+  }
+  store_at(c, addr, convert(c, gen_expr(c, rhs, t), t, s->line));
+}
+
