@@ -28,3 +28,5 @@ Val value(Ctx *c, Type *t, const char *f, ...) {
   return v;
 }
 
+Val konst(Ctx *c, Type *t, long long n) { return value(c, t, "iconst.i64 %lld", n); }
+
