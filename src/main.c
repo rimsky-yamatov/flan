@@ -54,3 +54,8 @@ static char *read_file(const char *path) {
 
 static int write_cb(void *ctx, const void *data, size_t len) { return fwrite(data, 1, len, ctx) == len ? 0 : -1; }
 
+static void report(rch_diag_list *d, const char *what) {
+  for (size_t i = 0; d && i < rch_diag_count(d) && i < 10; i++)
+    fprintf(stderr, "flan: %s: %s %s\n", what, rch_diag_code(d, i), rch_diag_message(d, i));
+}
+
