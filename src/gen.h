@@ -53,3 +53,4 @@ Bind *bind(const char *name, Type *t);
 Class *find_class(const char *name);
 Class *instantiate_class(Class *c, Vec *targs, Vec *tenv, int line);
 void layout_class(Class *c);
+int is_subclass(Class *a, Class *b);
