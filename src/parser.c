@@ -290,3 +290,7 @@ static Node *var_decl(Parser *p) {
   return n;
 }
 
+static Node *if_stmt(Parser *p) {
+  Node *n = node(p, S_IF);
+  n->a = expr(p);
+  block(p, &n->list);
