@@ -105,3 +105,19 @@ static void build_vtable(Class *c) {
   }
 }
 
+/* fields: [vtable][alive flag][inherited fields][own fields] */
+void layout_class(Class *c) {
+  if (c->laid_out) return;
+  c->laid_out = 1;
+  Vec fields = {0}, methods = c->methods, own = c->fields;
+  memset(&c->fields, 0, sizeof c->fields);
+  if (c->base_name) {
+    c->base = find_class(c->base_name);
+    if (!c->base || c->base == c) die(c->line, "unknown base class '%s'", c->base_name);
+    layout_class(c->base);
+    for (int i = 0; i < c->base->layout.n; i++) {
+      Var *v = c->base->layout.d[i];
+      add_field(c, v->name, v->type, c->base->fields.d[i]);
+    }
+  }
+  memset(&c->methods, 0, sizeof c->methods);
