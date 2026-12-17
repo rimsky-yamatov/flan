@@ -77,3 +77,13 @@ Val var_address(Ctx *c, Var *v) {
   return offset(c, env, 24 + 8 * v->idx);
 }
 
+static Val field_address(Ctx *c, Val obj, const char *nm, int line) {
+  int off;
+  if (obj.t->kind != Y_CLASS) die(line, "%s has no member '%s'", type_name(obj.t), nm);
+  Var *f = find_field(obj.t->cls, nm, &off);
+  if (!f) die(line, "%s has no member '%s'", obj.t->cls->name, nm);
+  Val p = offset(c, obj, off);
+  p.t = f->type;
+  return p;
+}
+
