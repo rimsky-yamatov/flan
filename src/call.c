@@ -275,3 +275,8 @@ static Val call_method(Ctx *c, Node *e, Class *k, Val *self, const char *nm, int
 
 /* `[T].@new:()`, `[T].@typeinfo:()` and static calls */
 static Val call_static(Ctx *c, Node *e, Type *t, const char *nm) {
+  if (!strcmp(nm, "@typeinfo")) {
+    char *s = type_name(t);
+    return str_lit(c, s, (int)strlen(s));
+  }
+  if (t->kind != Y_CLASS) die(e->line, "%s has no static '%s'", type_name(t), nm);
