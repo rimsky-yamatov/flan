@@ -119,3 +119,24 @@ Func *select_func(Vec *cands, int n, Val *args, int want_static, Vec *targs, Vec
   return best;
 }
 
+/* emit the call; methods go through the vtable */
+Val invoke(Ctx *c, Func *f, Val *self, int n, Val *args, int line) {
+  Val av[40];
+  int m = 0;
+  declare_func(f);
+  if (f->owner && !f->is_static) {
+    if (!self) die(line, "'%s' needs an object", f->name);
+    av[m++] = *self;
+  }
+  for (int i = 0; i < f->params.n && m < 40; i++) {
+    Param *p = f->params.d[i];
+    Type *t = resolve(p->type, &f->tenv, line);
+    Val v = i < n ? args[i] : gen_expr(c, p->def, t);
+    v = convert(c, v, t, line);
+    if (t->kind == Y_CLASS && t->mode == M_VALUE) {
+      Val size = konst(c, t_int, v.t->cls->nslots * 8);
+      Val two[2] = {v, size};
+      v = call_named(c, t, "f___clone", 2, two);
+    }
+    av[m++] = v;
+  }
