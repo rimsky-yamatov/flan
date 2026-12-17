@@ -89,3 +89,7 @@ static Type *bracket_type(Parser *p) {
   return t;
 }
 
+/* `:(a, b)` */
+static void call_args(Parser *p, Vec *out) {
+  want(p, ":");
+  want(p, "(");
