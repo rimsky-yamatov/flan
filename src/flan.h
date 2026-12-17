@@ -64,3 +64,13 @@ struct Func {
   Vec tenv;                   /* Bind* for instantiations */
   int vslot;
 };
+struct Class {
+  char *name, *base_name;
+  Class *base;
+  Vec fields, methods, has, tparams;  /* Node*(S_VAR), Func*, Type*, Param* */
+  Vec inner, tenv;
+  int is_trait, laid_out, line, nslots;
+  Vec layout;                         /* all fields including inherited */
+  Vec vtable;                         /* Func* */
+  char *vsym;
+};
