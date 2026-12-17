@@ -55,3 +55,8 @@ static void string_lit(Lexer *l) {
     sput(&s, "%c", c);
     n++;
   }
+  if (*l->p != q) die(l->line, "unterminated string literal");
+  l->p++;
+  emit(l, T_STR, s.d, n);
+}
+
