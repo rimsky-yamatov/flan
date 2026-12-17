@@ -419,3 +419,10 @@ static void func_params(Parser *p, Func *f) {
   want(p, ")");
 }
 
+/* `def name<T>:[ret](params) |attr| body end` */
+static Func *func_decl(Parser *p, Class *owner) {
+  Func *f = xalloc(sizeof *f);
+  f->line = cur(p)->line;
+  f->owner = owner;
+  want(p, "def");
+  f->name = name(p);
