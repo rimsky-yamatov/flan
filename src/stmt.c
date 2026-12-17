@@ -32,3 +32,4 @@ static Val clone_object(Ctx *c, Val v) {
 /* the value of a variable declared without an initialiser */
 static Val default_value(Ctx *c, Type *t, int line) {
   if (t->kind == Y_STR) return str_lit(c, "", 0);
+  if (t->kind == Y_LIST) return call_named(c, t, "f___listnew", 0, NULL);
