@@ -70,3 +70,14 @@ Val call_named(Ctx *c, Type *t, const char *nm, int n, Val *args) {
   return value(c, t, "call @%s(%s)", nm, a.d);
 }
 
+/* wrap the collected body in a function definition */
+void finish_func(Ctx *c, const char *sym, int nparams) {
+  int is_main = !strcmp(sym, "main");
+  sput(&module_funcs, "func @%s(", sym);
+  for (int i = 0; i < nparams; i++) sput(&module_funcs, "%si64", i ? ", " : "");
+  sput(&module_funcs, ") -> %s cc=c {\nentry(", is_main ? "i32" : "i64");
+  for (int i = 0; i < nparams; i++) sput(&module_funcs, "%s%%p%d: i64", i ? ", " : "", i);
+  sput(&module_funcs, "):\n");
+  for (int i = 0; i < c->nslot; i++) sput(&module_funcs, "  slot %d: size=8 align=8\n", i);
+  sput(&module_funcs, "%s}\n", c->body.d ? c->body.d : "");
+}
