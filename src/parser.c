@@ -278,3 +278,5 @@ static Node *binary(Parser *p, int min) {
   }
 }
 
+static Node *expr(Parser *p) { return binary(p, 1); }
+
