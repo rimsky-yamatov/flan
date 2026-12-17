@@ -3,3 +3,4 @@
 #define FLAN_GEN_H
 #include "flan.h"
 
+enum { V_SLOT, V_GLOBAL, V_ENV };
