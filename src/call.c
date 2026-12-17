@@ -241,3 +241,17 @@ static Val call_closure(Ctx *c, Node *e, Val fo) {
   return value(c, ret, "call_indirect %s, sig(%s) -> i64 cc=c(%s)", p.r, s.d, a.d);
 }
 
+/* run a fiber until its next yield, unless it already finished */
+static Val resume(Ctx *c, Val fo) {
+  int run = c->nlabel++, out = c->nlabel++;
+  Val done = load_at(c, offset(c, fo, 16), t_bool);
+  branch(c, done, out, run);
+  label(c, run);
+  Val fp = load_at(c, offset(c, fo, 0), t_int);
+  Val p = value(c, t_int, "inttoptr.ptr %s", fp.r);
+  ins(c, "%%r%d = call_indirect %s, sig(i64) -> i64 cc=c(%s)", c->nreg++, p.r, fo.r);
+  jump(c, out);
+  label(c, out);
+  return konst(c, t_void, 0);
+}
+
