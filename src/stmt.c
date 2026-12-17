@@ -274,3 +274,4 @@ void gen_stmt(Ctx *c, Node *s) {
   case S_EXPR: gen_expr(c, s->a, NULL); break;
   case S_IF: if_stmt(c, s); break;
   case S_WHILE: while_stmt(c, s); break;
+  case S_FOR: for_stmt(c, s); break;
