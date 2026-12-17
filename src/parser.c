@@ -332,3 +332,10 @@ static Node *statement(Parser *p) {
     if (decl) return var_decl(p);
   }
   if (eat(p, "if")) return if_stmt(p);
+  if (eat(p, "while")) {
+    n = node(p, S_WHILE);
+    n->a = expr(p);
+    block(p, &n->list);
+    want(p, "end");
+    return n;
+  }
