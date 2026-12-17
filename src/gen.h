@@ -36,3 +36,4 @@ Val load_at(Ctx *c, Val addr, Type *t);
 void store_at(Ctx *c, Val addr, Val v);
 Val offset(Ctx *c, Val base, long long off);
 Val str_lit(Ctx *c, const char *s, int len);
+Val call_named(Ctx *c, Type *t, const char *nm, int n, Val *args);
