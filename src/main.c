@@ -117,3 +117,24 @@ int main(int argc, char **argv) {
     else if (argv[i][0] == '-' || in) usage();
     else in = argv[i];
   }
+  if (!in) usage();
+  const Target *t = NULL;
+  for (size_t i = 0; i < sizeof targets / sizeof *targets; i++)
+    if (!strcmp(targets[i].name, target)) t = &targets[i];
+  if (!t) die(0, "unknown target %s", target);
+  if (!out) {
+    size_t n = strlen(in);
+    if (n > 5 && !strcmp(in + n - 5, ".flan")) n -= 5;
+    out = fmt("%.*s%s", (int)n, in, emit_ir ? ".rcht" : n == strlen(in) ? ".out" : t->suffix);
+  }
+  char *ir = compile_program(load(in), unittest);
+  if (emit_ir) {
+    FILE *f = fopen(out, "wb");
+    if (!f) die(0, "cannot write %s", out);
+    fputs(ir, f);
+    fclose(f);
+  } else {
+    build(ir, t, optimise, out);
+  }
+  return 0;
+}
