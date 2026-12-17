@@ -102,3 +102,11 @@ static void assign_stmt(Ctx *c, Node *s) {
   store_at(c, addr, convert(c, gen_expr(c, rhs, t), t, s->line));
 }
 
+static void swap_stmt(Ctx *c, Node *s) {
+  Val a = gen_address(c, s->a), b = gen_address(c, s->b);
+  if (!same_type(a.t, b.t)) die(s->line, "swap needs equal types");
+  Val x = load_at(c, a, a.t), y = load_at(c, b, b.t);
+  store_at(c, a, y);
+  store_at(c, b, x);
+}
+
