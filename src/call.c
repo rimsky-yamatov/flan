@@ -84,3 +84,17 @@ static Func *borrow(Func *f, int n, Val *args, int line) {
   return g;
 }
 
+/* cost of passing `args` to `f`, or -1 if impossible */
+static int cost(Func *f, int n, Val *args) {
+  int need = 0, sum = 0;
+  for (int i = 0; i < f->params.n; i++)
+    if (!((Param *)f->params.d[i])->def) need = i + 1;
+  if (n < need || n > f->params.n) return -1;
+  for (int i = 0; i < n; i++) {
+    Type *t = resolve(((Param *)f->params.d[i])->type, &f->tenv, f->line);
+    if (!convertible(args[i].t, t)) return -1;
+    if (!same_type(args[i].t, t)) sum++;
+  }
+  return sum;
+}
+
