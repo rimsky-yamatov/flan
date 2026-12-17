@@ -81,3 +81,11 @@ static Type *type(Parser *p) {
   return t;
 }
 
+static Type *bracket_type(Parser *p) {
+  want(p, "[");
+  Type *t = type(p);
+  if (!t) die(cur(p)->line, "expected a type");
+  want(p, "]");
+  return t;
+}
+
