@@ -44,3 +44,18 @@ static int has_yield(Vec *stmts) {
   return 0;
 }
 
+/* jump to the point after the last yield, using the saved state number */
+static void fiber_dispatch(Ctx *c) {
+  sput(&c->body, "dispatch():\n");
+  Val a = value(c, t_int, "slotaddr 0");
+  Val env = load_at(c, a, t_int);
+  Val state = load_at(c, offset(c, env, 8), t_int);
+  for (int i = 1; i <= c->nstate; i++) {
+    Val k = konst(c, t_int, i);
+    Val eq = value(c, t_bool, "eq.i64 %s, %s", state.r, k.r);
+    ins(c, "brif %s, R%d(), N%d()", eq.r, i, i);
+    sput(&c->body, "N%d():\n", i);
+  }
+  ins(c, "br start()");
+}
+
