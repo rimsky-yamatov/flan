@@ -73,3 +73,4 @@ Val var_address(Ctx *c, Var *v);
 void gen_stmt(Ctx *c, Node *s);
 void gen_block(Ctx *c, Vec *stmts);
 void gen_body(Ctx *c, Vec *stmts);
+void destroy_from(Ctx *c, int mark, Var *keep);
