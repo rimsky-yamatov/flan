@@ -79,3 +79,5 @@ typedef struct { char *name; Type *type; } Bind;
 /* parser */
 typedef struct { Vec main; Vec funcs; Vec classes; } Program;
 Program *parse(Tok *toks);
+Type *mktype(int kind, const char *name);
+
