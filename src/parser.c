@@ -446,3 +446,18 @@ static Func *func_decl(Parser *p, Class *owner) {
 
 /* one declaration inside a class or trait body */
 static void member(Parser *p, Class *c) {
+  if (is(p, "def")) {
+    push(&c->methods, func_decl(p, c));
+  } else if (eat(p, "class")) {
+    push(&c->inner, class_decl(p, 0));
+  } else if (eat(p, "has")) {
+    Type *t = type(p);
+    if (!t) die(cur(p)->line, "expected a trait name");
+    push(&c->has, t);
+  } else if (is(p, "[")) {
+    push(&c->fields, var_decl(p));
+  } else {
+    die(cur(p)->line, "unexpected '%s' in class body", cur(p)->s);
+  }
+}
+
