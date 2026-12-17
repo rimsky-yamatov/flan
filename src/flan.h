@@ -23,3 +23,4 @@ typedef struct { int kind, line; char *s; int len; } Tok;
 Tok *lex(const char *src);
 
 /* types */
+enum { Y_VOID, Y_INT, Y_FLOAT, Y_BOOL, Y_STR, Y_NULL, Y_LIST, Y_CLASS, Y_FUNC, Y_FIBER, Y_AUTO, Y_NAME };
