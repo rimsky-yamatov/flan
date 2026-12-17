@@ -223,3 +223,10 @@ static Val cast(Ctx *c, Node *e) {
     Val x = value(c, t_float, "bitcast.f64 %s", v.r);
     return value(c, t_int, "fptosi.i64 %s", x.r);
   }
+  if (t->kind == Y_INT && v.t->kind == Y_BOOL) {
+    v.t = t_int;
+    return v;
+  }
+  return convert(c, v, t, e->line);
+}
+
