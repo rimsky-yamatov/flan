@@ -135,3 +135,14 @@ void layout_class(Class *c) {
   build_vtable(c);
 }
 
+Var *find_field(Class *c, const char *name, int *off) {
+  for (int i = c->layout.n - 1; i >= 0; i--) {
+    Var *v = c->layout.d[i];
+    if (!strcmp(v->name, name)) {
+      *off = 16 + 8 * i;
+      return v;
+    }
+  }
+  return NULL;
+}
+
