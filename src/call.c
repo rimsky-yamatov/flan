@@ -203,3 +203,24 @@ static int builtin(Ctx *c, Node *e, const char *nm, Val *out) {
       !strcmp(nm, "__peekb") || !strcmp(nm, "__pokeb") || !strcmp(nm, "__write") || !strcmp(nm, "__addr"))
     n = gen_args(c, &e->list, a);
   if (n < 0) return 0;
+  if (!strcmp(nm, "__alloc")) *out = call_named(c, t_int, "rt_alloc", 1, a);
+  else if (!strcmp(nm, "__exit")) *out = call_named(c, t_int, "rt_exit", 1, a);
+  else if (!strcmp(nm, "__addr")) { *out = a[0]; out->t = t_int; }
+  else if (!strcmp(nm, "__peek")) *out = load_at(c, offset(c, a[0], 0), t_int);
+  else if (!strcmp(nm, "__poke")) { store_at(c, offset(c, a[0], 0), a[1]); *out = a[1]; }
+  else if (!strcmp(nm, "__peekb")) {
+    Val p = offset(c, a[0], 0);
+    Val b = value(c, t_int, "load.i8 %s", p.r);
+    *out = value(c, t_int, "zext.i64 %s", b.r);
+  } else if (!strcmp(nm, "__pokeb")) {
+    Val p = offset(c, a[0], 0);
+    Val b = value(c, t_int, "trunc.i8 %s", a[1].r);
+    ins(c, "store.i8 %s, %s", p.r, b.r);
+    *out = a[1];
+  } else {
+    Val one = konst(c, t_int, 1), p = offset(c, a[0], 0);
+    *out = value(c, t_int, "call @rt_write(%s, %s, %s)", one.r, p.r, a[1].r);
+  }
+  return 1;
+}
+
