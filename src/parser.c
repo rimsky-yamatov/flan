@@ -461,3 +461,8 @@ static void member(Parser *p, Class *c) {
   }
 }
 
+static Class *class_decl(Parser *p, int is_trait) {
+  Class *c = xalloc(sizeof *c);
+  c->line = cur(p)->line;
+  c->is_trait = is_trait;
+  c->name = name(p);
