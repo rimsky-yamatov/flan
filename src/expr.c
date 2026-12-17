@@ -248,3 +248,4 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
     return konst(c, t_float, bits);
   }
   case E_NAME:
+  case E_MEMBER: return name_value(c, e);
