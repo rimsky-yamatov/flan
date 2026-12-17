@@ -161,3 +161,17 @@ static Val float_op(Ctx *c, const char *op, Val a, Val b, int line) {
   return z;
 }
 
+static Val int_op(Ctx *c, const char *op, Val a, Val b, int line) {
+  static const char *tab[][2] = {{"+", "add"}, {"-", "sub"}, {"*", "mul"}, {"/", "sdiv"}, {"%", "srem"}};
+  for (int i = 0; i < 5; i++)
+    if (!strcmp(op, tab[i][0])) return value(c, t_int, "%s.i64 %s, %s", tab[i][1], a.r, b.r);
+  if (!strcmp(op, "==")) return compare(c, "eq", a, b);
+  if (!strcmp(op, "!=")) return compare(c, "ne", a, b);
+  if (!strcmp(op, "<")) return compare(c, "slt", a, b);
+  if (!strcmp(op, "<=")) return compare(c, "sle", a, b);
+  if (!strcmp(op, ">")) return compare(c, "slt", b, a);
+  if (!strcmp(op, ">=")) return compare(c, "sle", b, a);
+  die(line, "unsupported operator %s", op);
+  return a;
+}
+
