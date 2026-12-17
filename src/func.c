@@ -59,3 +59,18 @@ static void fiber_dispatch(Ctx *c) {
   ins(c, "br start()");
 }
 
+/* a lambda becomes a function taking its object: [code][state][done][vars] */
+Val gen_lambda(Ctx *parent, Node *e, Type *want) {
+  Func *f = e->fn;
+  Ctx c = {0};
+  char *sym = fmt("l%d", nlambdas++);
+  c.parent = parent;
+  c.is_lambda = 1;
+  c.is_fiber = (want && want->kind == Y_FIBER) || has_yield(&f->body);
+  c.cls = parent->cls;
+  c.tenv = parent->tenv;
+  c.fn = f;
+  c.brk = c.cont = -1;
+  c.ret = resolve(f->ret, &c.tenv, f->line);
+  c.nslot = 1; /* slot 0 holds the object */
+  ins(&c, "store.i64 %s, %%p0", value(&c, t_int, "slotaddr 0").r);
