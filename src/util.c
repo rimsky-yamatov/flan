@@ -20,3 +20,15 @@ char *fmt(const char *f, ...) {
   return s;
 }
 
+/* Report a compile error and stop. */
+void die(int line, const char *f, ...) {
+  va_list ap;
+  if (line > 0) fprintf(stderr, "flan: line %d: ", line);
+  else fputs("flan: ", stderr);
+  va_start(ap, f);
+  vfprintf(stderr, f, ap);
+  va_end(ap);
+  fputc('\n', stderr);
+  exit(1);
+}
+
