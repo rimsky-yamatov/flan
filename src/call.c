@@ -178,3 +178,11 @@ static int builtin(Ctx *c, Node *e, const char *nm, Val *out) {
   Val a[32];
   if (strncmp(nm, "__", 2) && strcmp(nm, "print") && strcmp(nm, "assert")) return 0;
   int n = -1;
+  if (!strcmp(nm, "print")) {
+    n = gen_args(c, &e->list, a);
+    if (n != 1) die(e->line, "print takes one argument");
+    Val s = to_string(c, a[0], e->line);
+    call_named(c, t_int, "f___print", 1, &s);
+    *out = konst(c, t_void, 0);
+    return 1;
+  }
