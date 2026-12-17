@@ -51,3 +51,4 @@ Bind *bind(const char *name, Type *t);
 
 /* classes (class.c) */
 Class *find_class(const char *name);
+Class *instantiate_class(Class *c, Vec *targs, Vec *tenv, int line);
