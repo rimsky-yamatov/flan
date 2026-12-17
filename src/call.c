@@ -280,3 +280,14 @@ static Val call_static(Ctx *c, Node *e, Type *t, const char *nm) {
     return str_lit(c, s, (int)strlen(s));
   }
   if (t->kind != Y_CLASS) die(e->line, "%s has no static '%s'", type_name(t), nm);
+  if (!strcmp(nm, "@new")) {
+    Val v = construct(c, t->cls, &e->list, e->line);
+    Type *o = xalloc(sizeof *o);
+    *o = *v.t;
+    o->mode = M_OWNER;
+    v.t = o;
+    return v;
+  }
+  return call_method(c, e, t->cls, NULL, nm, 1);
+}
+
