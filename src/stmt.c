@@ -182,3 +182,31 @@ static void for_stmt(Ctx *c, Node *s) {
   c->vars.n = mark;
 }
 
+static void switch_stmt(Ctx *c, Node *s) {
+  int out = c->nlabel++, mark = c->vars.n;
+  Val v = gen_expr(c, s->a, NULL);
+  Var *tmp = declare_var(c, " switch", v.t);
+  store_at(c, var_address(c, tmp), v);
+  Node *dflt = NULL;
+  for (int i = 0; i < s->list.n; i++) {
+    Node *k = s->list.d[i];
+    if (!k->a) {
+      dflt = k;
+      continue;
+    }
+    Node ref = {0}, eq = {0};
+    ref.kind = E_NAME;
+    ref.s = " switch";
+    ref.line = k->line;
+    eq.kind = E_BIN;
+    eq.s = "==";
+    eq.a = &ref;
+    eq.b = k->a;
+    eq.line = k->line;
+    int yes = c->nlabel++, no = c->nlabel++;
+    branch(c, gen_expr(c, &eq, NULL), yes, no);
+    label(c, yes);
+    gen_block(c, &k->list);
+    jump(c, out);
+    label(c, no);
+  }
