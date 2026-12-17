@@ -255,3 +255,11 @@ static Val resume(Ctx *c, Val fo) {
   return konst(c, t_void, 0);
 }
 
+static void methods_named(Class *k, const char *nm, Vec *out) {
+  for (; k && !out->n; k = k->base)
+    for (int i = 0; i < k->methods.n; i++) {
+      Func *f = k->methods.d[i];
+      if (!strcmp(f->name, nm)) push(out, f);
+    }
+}
+
