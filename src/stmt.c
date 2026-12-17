@@ -61,3 +61,8 @@ static void var_stmt(Ctx *c, Node *s) {
       v = convert(c, v, t, s->line);
     }
   }
+  Var *var = declare_var(c, s->s, t);
+  var->owned = t->kind == Y_CLASS && (t->mode == M_VALUE || t->mode == M_OWNER);
+  store_at(c, var_address(c, var), v);
+}
+
