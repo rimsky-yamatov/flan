@@ -18,3 +18,9 @@ static int is(Parser *p, const char *s) {
   return (t->kind == T_PUNCT || t->kind == T_ID) && !strcmp(t->s, s);
 }
 
+static int eat(Parser *p, const char *s) {
+  if (!is(p, s)) return 0;
+  p->i++;
+  return 1;
+}
+
