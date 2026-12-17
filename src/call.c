@@ -320,3 +320,7 @@ static Val call_member(Ctx *c, Node *e) {
     }
     die(e->line, "unknown list method '%s'", m->s);
   }
+  if (o.t->kind != Y_CLASS) die(e->line, "%s has no method '%s'", type_name(o.t), m->s);
+  return call_method(c, e, o.t->cls, &o, m->s, 0);
+}
+
