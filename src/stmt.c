@@ -122,3 +122,14 @@ static void if_stmt(Ctx *c, Node *s) {
   label(c, out);
 }
 
+static void loop_body(Ctx *c, Vec *body, int brk, int cont) {
+  int b = c->brk, n = c->cont, m = c->loopmark;
+  c->brk = brk;
+  c->cont = cont;
+  c->loopmark = c->vars.n;
+  gen_block(c, body);
+  c->brk = b;
+  c->cont = n;
+  c->loopmark = m;
+}
+
