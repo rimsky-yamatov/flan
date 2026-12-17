@@ -7,3 +7,17 @@ enum { V_SLOT, V_GLOBAL, V_ENV };
 typedef struct { char *name; Type *type; int where, idx, owned; } Var;
 typedef struct { char r[24]; Type *t; } Val;
 typedef struct Ctx Ctx;
+struct Ctx {
+  Str body;
+  int nreg, nlabel, nslot;
+  Func *fn;
+  Class *cls;
+  Vec vars, tenv;
+  Ctx *parent;              /* enclosing context of a lambda */
+  int is_lambda, is_fiber, nenv, nstate, is_main;
+  Vec captures;             /* Var* in the parent, in env order */
+  Vec capfields;            /* Var* in this context */
+  Type *ret;
+  int brk, cont, loopmark;  /* innermost loop */
+};
+
