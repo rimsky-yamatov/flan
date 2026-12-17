@@ -24,3 +24,8 @@ void destroy_from(Ctx *c, int mark, Var *keep) {
   }
 }
 
+static Val clone_object(Ctx *c, Val v) {
+  Val two[2] = {v, konst(c, t_int, v.t->cls->nslots * 8)};
+  return call_named(c, v.t, "f___clone", 2, two);
+}
+
