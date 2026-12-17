@@ -72,3 +72,13 @@ int convertible(Type *from, Type *to) {
   return same_type(from, to);
 }
 
+Val convert(Ctx *c, Val v, Type *to, int line) {
+  if (!convertible(v.t, to)) die(line, "cannot convert %s to %s", type_name(v.t), type_name(to));
+  if (v.t->kind == Y_INT && to->kind == Y_FLOAT) {
+    Val d = value(c, to, "sitofp.f64 %s", v.r);
+    return value(c, to, "bitcast.i64 %s", d.r);
+  }
+  if (to->kind != Y_AUTO) v.t = to;
+  return v;
+}
+
