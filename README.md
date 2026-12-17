@@ -17,3 +17,22 @@ make test
 
 CMake でもビルドできます (`cmake -B build && cmake --build build`)。
 
+## 使い方
+
+```sh
+build/flanc examples/hello.flan -o hello
+build/flanc --target x86_64-windows examples/fizzbuzz.flan -o fizzbuzz.exe
+```
+
+| オプション | 内容 |
+|---|---|
+| `--target NAME` | 出力先。下記の6種類 |
+| `-O0` / `-O` | 最適化なし / あり (既定) |
+| `--emit-ir` | Raicho のテキスト IR を出力 |
+| `--unittest` | 起動時に全 `@unittest` を実行 |
+
+ターゲット: `x86_64-linux` `aarch64-linux` `riscv64-linux` `x86_64-windows`
+`x86_64-macos` `aarch64-macos`
+
+生成する実行ファイルに外部のアセンブラ、リンカ、libc は不要です。
+
