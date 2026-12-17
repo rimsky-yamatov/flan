@@ -121,3 +121,17 @@ void layout_class(Class *c) {
     }
   }
   memset(&c->methods, 0, sizeof c->methods);
+  for (int i = 0; i < methods.n; i++) push(&c->methods, methods.d[i]);
+  apply_traits(c, &fields, &c->methods);
+  for (int i = 0; i < own.n; i++) push(&fields, own.d[i]);
+  for (int i = 0; i < fields.n; i++) {
+    Node *d = fields.d[i];
+    add_field(c, d->s, resolve(d->type, &c->tenv, d->line), d);
+  }
+  c->nslots = c->layout.n + 2;
+  c->vsym = fmt("vt%d", classes.n * 1000 + c->line);
+  for (int i = 0; i < classes.n; i++)
+    if (classes.d[i] == c) c->vsym = fmt("vt%d", i);
+  build_vtable(c);
+}
+
