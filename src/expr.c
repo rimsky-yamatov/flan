@@ -203,3 +203,14 @@ static Val binary(Ctx *c, Node *e) {
   return binary_values(c, e->s, a, b, e->line);
 }
 
+static Val unary(Ctx *c, Node *e) {
+  Val a = gen_expr(c, e->a, NULL);
+  if (e->s[0] == '!') return value(c, t_bool, "xor.i64 %s, %s", a.r, konst(c, t_int, 1).r);
+  if (a.t->kind == Y_FLOAT) {
+    Val x = value(c, t_float, "bitcast.f64 %s", a.r);
+    Val n = value(c, t_float, "fneg.f64 %s", x.r);
+    return value(c, t_float, "bitcast.i64 %s", n.r);
+  }
+  return value(c, t_int, "sub.i64 %s, %s", konst(c, t_int, 0).r, a.r);
+}
+
