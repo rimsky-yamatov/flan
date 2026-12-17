@@ -200,3 +200,14 @@ Val construct(Ctx *c, Class *k, Vec *args, int line) {
       Func *f = s->methods.d[i];
       if (!strcmp(f->name, "@init")) push(&inits, f);
     }
+  if (inits.n) {
+    Val av[32];
+    int n = 0;
+    for (int i = 0; i < args->n && n < 32; i++) av[n++] = gen_expr(c, args->d[i], NULL);
+    Func *f = select_func(&inits, n, av, 0, NULL, &c->tenv, line);
+    invoke(c, f, &obj, n, av, line);
+  } else if (args->n) {
+    die(line, "%s has no constructor taking arguments", k->name);
+  }
+  return obj;
+}
