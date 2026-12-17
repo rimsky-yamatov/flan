@@ -153,3 +153,7 @@ static Node *lambda(Parser *p) {
   return n;
 }
 
+/* literals, names, casts and parenthesised expressions */
+static Node *primary(Parser *p) {
+  Tok *t = cur(p);
+  Node *n;
