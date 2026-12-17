@@ -29,3 +29,4 @@ extern Vec func_queue, classes;
 void ins(Ctx *c, const char *f, ...);
 Val value(Ctx *c, Type *t, const char *f, ...);
 Val konst(Ctx *c, Type *t, long long v);
+void label(Ctx *c, int l);
