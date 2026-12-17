@@ -65,3 +65,4 @@ Val invoke(Ctx *c, Func *f, Val *self, int n, Val *args, int line);
 Val gen_call(Ctx *c, Node *e);
 
 /* expressions, statements, lambdas */
+Val gen_expr(Ctx *c, Node *e, Type *want);
