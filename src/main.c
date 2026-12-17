@@ -103,3 +103,17 @@ static void build(const char *ir, const Target *t, int optimise, const char *out
   rch_module_free(m);
 }
 
+int main(int argc, char **argv) {
+  const char *in = NULL, *out = NULL, *target = host_target();
+  int emit_ir = 0, optimise = 1, unittest = 0;
+  for (int i = 1; i < argc; i++) {
+    if (!strcmp(argv[i], "-o") && i + 1 < argc) out = argv[++i];
+    else if (!strcmp(argv[i], "--target") && i + 1 < argc) target = argv[++i];
+    else if (!strcmp(argv[i], "--emit-ir")) emit_ir = 1;
+    else if (!strcmp(argv[i], "-O0")) optimise = 0;
+    else if (!strcmp(argv[i], "-O")) optimise = 1;
+    else if (!strcmp(argv[i], "--unittest")) unittest = 1;
+    else if (!strcmp(argv[i], "--version")) return puts("flanc 0.1.0"), 0;
+    else if (argv[i][0] == '-' || in) usage();
+    else in = argv[i];
+  }
