@@ -35,3 +35,16 @@ Class *instantiate_class(Class *c, Vec *targs, Vec *tenv, int line) {
   }
   sput(&key, ">");
   Class *k = find_class(key.d);
+  if (k) return k;
+  k = xalloc(sizeof *k);
+  *k = *c;
+  k->name = key.d;
+  memset(&k->tparams, 0, sizeof k->tparams);
+  memset(&k->methods, 0, sizeof k->methods);
+  k->tenv = env;
+  k->laid_out = 0;
+  push(&classes, k);
+  for (int i = 0; i < c->methods.n; i++) push(&k->methods, clone_method(c->methods.d[i], k, &env));
+  return k;
+}
+
