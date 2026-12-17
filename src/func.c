@@ -34,3 +34,13 @@ void gen_function(Func *f) {
   finish_func(&c, f->sym, reg);
 }
 
+static int has_yield(Vec *stmts) {
+  for (int i = 0; i < stmts->n; i++) {
+    Node *s = stmts->d[i];
+    if (s->kind == S_YIELD) return 1;
+    if (s->kind == S_IF || s->kind == S_WHILE || s->kind == S_FOR || s->kind == S_SWITCH)
+      if (has_yield(&s->list) || has_yield(&s->alt)) return 1;
+  }
+  return 0;
+}
+
