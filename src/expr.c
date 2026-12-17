@@ -218,3 +218,4 @@ static Val unary(Ctx *c, Node *e) {
 static Val cast(Ctx *c, Node *e) {
   Type *t = resolve(e->type, &c->tenv, e->line);
   Val v = gen_expr(c, e->a, t);
+  if (t->kind == Y_STR) return to_string(c, v, e->line);
