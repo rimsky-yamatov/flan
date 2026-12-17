@@ -33,3 +33,18 @@ static Var *capture(Ctx *c, const char *name) {
 /* top-level variables are globals, visible to every function */
 static Vec globals;
 
+Var *lookup(Ctx *c, const char *name) {
+  Var *v = local(c, name);
+  if (v) return v;
+  if (c->is_lambda) {
+    v = capture(c, name);
+    if (v) return v;
+  }
+  if (!c->is_main)
+    for (int i = globals.n - 1; i >= 0; i--) {
+      v = globals.d[i];
+      if (!strcmp(v->name, name)) return v;
+    }
+  return NULL;
+}
+
