@@ -42,3 +42,11 @@ static Node *node(Parser *p, int kind) {
   return n;
 }
 
+/* types */
+Type *mktype(int kind, const char *nm) {
+  Type *t = xalloc(sizeof *t);
+  t->kind = kind;
+  t->name = nm ? fmt("%s", nm) : NULL;
+  return t;
+}
+
