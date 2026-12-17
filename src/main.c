@@ -82,3 +82,24 @@ static void build(const char *ir, const Target *t, int optimise, const char *out
   rch_pipeline *p = rch_pipeline_parse(optimise ? "FULL" : "O0");
   rch_obj *obj = NULL;
   unsigned opts = RCH_OPT_NO_DEBUG | RCH_OPT_NO_UNWIND;
+  if (rch_compile_ex(m, rch_target_get(t->name), p, RCH_RA_QUALITY, opts, &obj, &diags) != RCH_OK) {
+    report(diags, "code generation failed");
+    exit(1);
+  }
+  FILE *f = fopen(out, "wb");
+  if (!f) die(0, "cannot write %s", out);
+  char err[256] = "";
+  if (rch_obj_write_exe(obj, t->format, NULL, write_cb, f, err, sizeof err) != RCH_OK) {
+    fclose(f);
+    remove(out);
+    die(0, "link failed: %s", err);
+  }
+  fclose(f);
+#ifndef _WIN32
+  chmod(out, 0755);
+#endif
+  rch_obj_free(obj);
+  rch_pipeline_free(p);
+  rch_module_free(m);
+}
+
