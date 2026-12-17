@@ -277,3 +277,4 @@ void gen_stmt(Ctx *c, Node *s) {
   case S_FOR: for_stmt(c, s); break;
   case S_SWITCH: switch_stmt(c, s); break;
   case S_RETURN: return_stmt(c, s->a, s->line); break;
+  case S_BREAK:
