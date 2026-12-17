@@ -135,3 +135,21 @@ static Node *lambda(Parser *p) {
   f->line = n->line;
   want(p, "def");
   want(p, ":");
+  if (is(p, "[")) f->ret = bracket_type(p);
+  else f->ret = mktype(Y_VOID, "void");
+  want(p, "(");
+  if (!eat(p, ")")) {
+    do {
+      Param *a = xalloc(sizeof *a);
+      a->type = bracket_type(p);
+      a->name = cur(p)->kind == T_ID ? name(p) : fmt("$arg%d", f->params.n);
+      push(&f->params, a);
+    } while (eat(p, ","));
+    want(p, ")");
+  }
+  block(p, &f->body);
+  want(p, "end");
+  n->fn = f;
+  return n;
+}
+
