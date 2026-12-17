@@ -12,3 +12,20 @@ void declare_func(Func *f) {
   push(&func_queue, f);
 }
 
+static Func *instance(Func *f, Vec *env) {
+  Str key = {0};
+  sput(&key, "%p", (void *)f);
+  for (int i = 0; i < env->n; i++) sput(&key, ",%s", type_name(((Bind *)env->d[i])->type));
+  for (int i = 0; i < instances.n; i += 2)
+    if (!strcmp(instances.d[i], key.d)) return instances.d[i + 1];
+  Func *g = xalloc(sizeof *g);
+  *g = *f;
+  memset(&g->tparams, 0, sizeof g->tparams);
+  g->tenv = *env;
+  g->sym = NULL;
+  push(&instances, key.d);
+  push(&instances, g);
+  declare_func(g);
+  return g;
+}
+
