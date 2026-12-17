@@ -52,3 +52,5 @@ static char *read_file(const char *path) {
   return s.d;
 }
 
+static int write_cb(void *ctx, const void *data, size_t len) { return fwrite(data, 1, len, ctx) == len ? 0 : -1; }
+
