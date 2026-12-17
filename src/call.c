@@ -186,3 +186,16 @@ static int builtin(Ctx *c, Node *e, const char *nm, Val *out) {
     *out = konst(c, t_void, 0);
     return 1;
   }
+  if (!strcmp(nm, "assert")) {
+    n = gen_args(c, &e->list, a);
+    if (n != 1) die(e->line, "assert takes one argument");
+    int ok = c->nlabel++, bad = c->nlabel++;
+    branch(c, a[0], ok, bad);
+    label(c, bad);
+    Val line = konst(c, t_int, e->line);
+    call_named(c, t_int, "f___fail", 1, &line);
+    jump(c, ok);
+    label(c, ok);
+    *out = konst(c, t_void, 0);
+    return 1;
+  }
