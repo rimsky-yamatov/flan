@@ -1,0 +1,10 @@
+/* flan.h - shared declarations of the Flan compiler */
+#ifndef FLAN_H
+#define FLAN_H
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
