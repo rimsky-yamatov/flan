@@ -60,3 +60,15 @@ static void string_lit(Lexer *l) {
   emit(l, T_STR, s.d, n);
 }
 
+static void number(Lexer *l) {
+  const char *b = l->p;
+  int kind = T_INT;
+  while (isdigit((unsigned char)*l->p)) l->p++;
+  if (*l->p == '.' && isdigit((unsigned char)l->p[1])) {
+    kind = T_FLOAT;
+    l->p++;
+    while (isdigit((unsigned char)*l->p)) l->p++;
+  }
+  emit(l, kind, b, (int)(l->p - b));
+}
+
