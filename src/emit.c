@@ -51,3 +51,14 @@ Val offset(Ctx *c, Val base, long long off) {
   return value(c, t_int, "ptradd %s, %s", p.r, o.r);
 }
 
+/* string constants are [i64 length][bytes] in read-only data */
+Val str_lit(Ctx *c, const char *s, int len) {
+  int id = nstrings++;
+  sput(&module_data, "global @s%d: [%d x i8] const align=8 = bytes(\"", id, len + 8);
+  for (int i = 0; i < 8; i++) sput(&module_data, "%02x", (unsigned)(((uint64_t)len >> (8 * i)) & 255));
+  for (int i = 0; i < len; i++) sput(&module_data, "%02x", (unsigned char)s[i]);
+  sput(&module_data, "\")\n");
+  Val p = value(c, t_int, "globaladdr @s%d", id);
+  return value(c, t_str, "ptrtoint.i64 %s", p.r);
+}
+
