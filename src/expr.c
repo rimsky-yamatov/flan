@@ -247,3 +247,4 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
     memcpy(&bits, &e->f, 8);
     return konst(c, t_float, bits);
   }
+  case E_NAME:
