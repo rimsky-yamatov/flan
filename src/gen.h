@@ -59,3 +59,4 @@ void emit_classes(void);
 Val construct(Ctx *c, Class *k, Vec *args, int line);
 
 /* calls (call.c) */
+void declare_func(Func *f);
