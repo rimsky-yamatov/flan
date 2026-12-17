@@ -55,3 +55,10 @@ int is_subclass(Class *a, Class *b) {
   return 0;
 }
 
+int same_type(Type *a, Type *b) {
+  if (a->kind != b->kind) return 0;
+  if (a->kind == Y_CLASS) return a->cls == b->cls;
+  if (a->kind == Y_LIST && a->args.n && b->args.n) return same_type(a->args.d[0], b->args.d[0]);
+  return 1;
+}
+
