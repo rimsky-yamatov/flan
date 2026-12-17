@@ -102,3 +102,14 @@ Val gen_lambda(Ctx *parent, Node *e, Type *want) {
   return obj;
 }
 
+static void unit_tests(Ctx *c) {
+  for (int i = 0; i < classes.n; i++) {
+    Class *k = classes.d[i];
+    if (k->is_trait || k->tparams.n) continue;
+    for (int j = 0; j < k->methods.n; j++) {
+      Func *f = k->methods.d[j];
+      if (!strcmp(f->name, "@unittest")) invoke(c, f, NULL, 0, NULL, f->line);
+    }
+  }
+}
+
