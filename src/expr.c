@@ -196,3 +196,10 @@ static Val binary_values(Ctx *c, const char *op, Val a, Val b, int line) {
   return int_op(c, op, a, b, line);
 }
 
+static Val binary(Ctx *c, Node *e) {
+  if (!strcmp(e->s, "&&") || !strcmp(e->s, "||")) return logical(c, e);
+  Val a = gen_expr(c, e->a, NULL);
+  Val b = gen_expr(c, e->b, NULL);
+  return binary_values(c, e->s, a, b, e->line);
+}
+
