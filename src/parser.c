@@ -157,3 +157,60 @@ static Node *lambda(Parser *p) {
 static Node *primary(Parser *p) {
   Tok *t = cur(p);
   Node *n;
+  if (t->kind == T_INT) {
+    n = node(p, E_INT);
+    n->i = strtoll(t->s, NULL, 10);
+    p->i++;
+  } else if (t->kind == T_FLOAT) {
+    n = node(p, E_FLOAT);
+    n->f = strtod(t->s, NULL);
+    p->i++;
+  } else if (t->kind == T_STR) {
+    n = node(p, E_STR);
+    n->s = t->s;
+    n->len = t->len;
+    p->i++;
+  } else if (is(p, "true") || is(p, "false")) {
+    n = node(p, E_BOOL);
+    n->i = is(p, "true");
+    p->i++;
+  } else if (eat(p, "null")) {
+    n = node(p, E_NULL);
+  } else if (is(p, "def")) {
+    n = lambda(p);
+  } else if (eat(p, "(")) {
+    n = expr(p);
+    want(p, ")");
+  } else if (is(p, "[")) {
+    int line = t->line;
+    Type *ty = bracket_type(p);
+    if (ty->kind == Y_NAME && !strcmp(ty->name, "self")) {
+      n = node(p, E_SELF);
+    } else if (is(p, ".")) {
+      n = node(p, E_TYPE);
+      n->type = ty;
+    } else {
+      n = node(p, E_CAST);
+      n->type = ty;
+      n->a = postfix(p);
+    }
+    n->line = line;
+  } else if (t->kind == T_ID) {
+    n = node(p, E_NAME);
+    n->s = name(p);
+    if (!strcmp(n->s, "$this")) n->kind = E_THIS;
+    if (!strcmp(n->s, "$args")) n->kind = E_ARGS;
+    if (n->s[0] == '@') {
+      /* `[string]@typeinfo:()` : call on the current type */
+      Node *self = node(p, E_SELF), *m = node(p, E_MEMBER);
+      m->a = self;
+      m->s = n->s;
+      n = m;
+    }
+  } else {
+    die(t->line, "unexpected '%s'", t->kind == T_NL ? "end of line" : t->s);
+    return NULL;
+  }
+  return n;
+}
+
