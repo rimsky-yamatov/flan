@@ -133,3 +133,14 @@ static void loop_body(Ctx *c, Vec *body, int brk, int cont) {
   c->loopmark = m;
 }
 
+static void while_stmt(Ctx *c, Node *s) {
+  int head = c->nlabel++, body = c->nlabel++, out = c->nlabel++;
+  jump(c, head);
+  label(c, head);
+  branch(c, convert(c, gen_expr(c, s->a, t_bool), t_bool, s->line), body, out);
+  label(c, body);
+  loop_body(c, &s->list, out, head);
+  jump(c, head);
+  label(c, out);
+}
+
