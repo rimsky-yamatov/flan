@@ -286,3 +286,7 @@ static Node *var_decl(Parser *p) {
   n->type = bracket_type(p);
   want(p, ":");
   n->s = name(p);
+  if (eat(p, "<-")) n->a = expr(p);
+  return n;
+}
+
