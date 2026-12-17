@@ -43,3 +43,11 @@ Val load_at(Ctx *c, Val addr, Type *t) { return value(c, t, "load.i64 %s", addr.
 
 void store_at(Ctx *c, Val addr, Val v) { ins(c, "store.i64 %s, %s", addr.r, v.r); }
 
+/* address `base + off`, where base is an integer value */
+Val offset(Ctx *c, Val base, long long off) {
+  Val p = value(c, t_int, "inttoptr.ptr %s", base.r);
+  if (!off) return p;
+  Val o = konst(c, t_int, off);
+  return value(c, t_int, "ptradd %s, %s", p.r, o.r);
+}
+
