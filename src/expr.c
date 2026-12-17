@@ -214,3 +214,7 @@ static Val unary(Ctx *c, Node *e) {
   return value(c, t_int, "sub.i64 %s, %s", konst(c, t_int, 0).r, a.r);
 }
 
+/* explicit casts `[type]expr` */
+static Val cast(Ctx *c, Node *e) {
+  Type *t = resolve(e->type, &c->tenv, e->line);
+  Val v = gen_expr(c, e->a, t);
