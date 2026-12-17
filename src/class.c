@@ -75,3 +75,12 @@ static void apply_traits(Class *c, Vec *fields, Vec *methods) {
   }
 }
 
+static int same_signature(Func *a, Func *b) {
+  if (strcmp(a->name, b->name) || a->params.n != b->params.n) return 0;
+  for (int i = 0; i < a->params.n; i++) {
+    Param *x = a->params.d[i], *y = b->params.d[i];
+    if (!same_type(resolve(x->type, &a->tenv, a->line), resolve(y->type, &b->tenv, b->line))) return 0;
+  }
+  return 1;
+}
+
