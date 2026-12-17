@@ -62,3 +62,13 @@ int same_type(Type *a, Type *b) {
   return 1;
 }
 
+/* implicit conversions allowed by the language */
+int convertible(Type *from, Type *to) {
+  if (to->kind == Y_AUTO) return 1;
+  if (from->kind == Y_INT && to->kind == Y_FLOAT) return 1;
+  if (from->kind == Y_NULL) return to->kind == Y_CLASS && to->mode != M_VALUE;
+  if (from->kind == Y_CLASS && to->kind == Y_CLASS) return is_subclass(from->cls, to->cls);
+  if (to->kind == Y_FIBER) return from->kind == Y_FIBER || from->kind == Y_FUNC;
+  return same_type(from, to);
+}
+
