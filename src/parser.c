@@ -28,3 +28,8 @@ static void want(Parser *p, const char *s) {
   if (!eat(p, s)) die(cur(p)->line, "expected '%s' near '%s'", s, cur(p)->kind == T_NL ? "end of line" : cur(p)->s);
 }
 
+static char *name(Parser *p) {
+  if (cur(p)->kind != T_ID) die(cur(p)->line, "expected a name near '%s'", cur(p)->s);
+  return p->t[p->i++].s;
+}
+
