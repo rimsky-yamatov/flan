@@ -238,3 +238,4 @@ static Val name_value(Ctx *c, Node *e) {
 /* `want` is a hint used by lambdas that become fibers */
 Val gen_expr(Ctx *c, Node *e, Type *want) {
   switch (e->kind) {
+  case E_INT: return konst(c, t_int, e->i);
