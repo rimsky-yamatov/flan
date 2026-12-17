@@ -67,3 +67,20 @@ static Func *borrow(Func *f, int n, Val *args, int line) {
   for (int i = 0; i < n; i++) sput(&key, ",%s", type_name(args[i].t));
   for (int i = 0; i < instances.n; i += 2)
     if (!strcmp(instances.d[i], key.d)) return instances.d[i + 1];
+  Func *g = xalloc(sizeof *g);
+  *g = *f;
+  g->borrow = NULL;
+  g->sym = NULL;
+  memset(&g->params, 0, sizeof g->params);
+  for (int i = 0; i < n; i++) {
+    Param *tp = target->params.d[i], *a = xalloc(sizeof *a);
+    a->name = fmt("$arg%d", i);
+    a->type = resolve(tp->type, &target->tenv, line);
+    push(&g->params, a);
+  }
+  push(&instances, key.d);
+  push(&instances, g);
+  declare_func(g);
+  return g;
+}
+
