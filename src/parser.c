@@ -50,3 +50,9 @@ Type *mktype(int kind, const char *nm) {
   return t;
 }
 
+static void type_args(Parser *p, Vec *out) {
+  do push(out, type(p));
+  while (eat(p, ","));
+  want(p, ">");
+}
+
