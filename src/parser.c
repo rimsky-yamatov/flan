@@ -399,3 +399,5 @@ static void template_params(Parser *p, Vec *out) {
   want(p, ">");
 }
 
+static void func_params(Parser *p, Func *f) {
+  want(p, "(");
