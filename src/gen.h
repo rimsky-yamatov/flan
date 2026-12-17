@@ -6,3 +6,4 @@
 enum { V_SLOT, V_GLOBAL, V_ENV };
 typedef struct { char *name; Type *type; int where, idx, owned; } Var;
 typedef struct { char r[24]; Type *t; } Val;
+typedef struct Ctx Ctx;
