@@ -75,3 +75,5 @@ void gen_block(Ctx *c, Vec *stmts);
 void gen_body(Ctx *c, Vec *stmts);
 void destroy_from(Ctx *c, int mark, Var *keep);
 Val gen_lambda(Ctx *c, Node *e, Type *want);
+void gen_function(Func *f);
+#endif
