@@ -285,3 +285,14 @@ void gen_stmt(Ctx *c, Node *s) {
   }
 }
 
+/* a scoped block: its objects are destroyed when control leaves it */
+void gen_block(Ctx *c, Vec *stmts) {
+  int mark = c->vars.n, was_main = c->is_main;
+  /* blocks at top level use stack slots, not globals */
+  c->is_main = 0;
+  for (int i = 0; i < stmts->n; i++) gen_stmt(c, stmts->d[i]);
+  destroy_from(c, mark, NULL);
+  c->vars.n = mark;
+  c->is_main = was_main;
+}
+
