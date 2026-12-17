@@ -189,3 +189,10 @@ static Val binary_values(Ctx *c, const char *op, Val a, Val b, int line) {
     }
     die(line, "operator %s is not defined for strings", op);
   }
+  if (a.t->kind == Y_FLOAT || b.t->kind == Y_FLOAT)
+    return float_op(c, op, convert(c, a, t_float, line), convert(c, b, t_float, line), line);
+  if (a.t->kind != b.t->kind && a.t->kind != Y_NULL && b.t->kind != Y_NULL)
+    die(line, "type mismatch: %s %s %s", type_name(a.t), op, type_name(b.t));
+  return int_op(c, op, a, b, line);
+}
+
