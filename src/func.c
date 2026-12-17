@@ -127,3 +127,13 @@ char *compile_program(Program *p, int unittest) {
   m.brk = m.cont = -1;
   m.ret = t_void;
   if (unittest) unit_tests(&m);
+  for (int i = 0; i < p->main.n; i++) gen_stmt(&m, p->main.d[i]);
+  destroy_from(&m, 0, NULL);
+  ins(&m, "ret %s", value(&m, t_int, "iconst.i32 0").r);
+  finish_func(&m, "main", 0);
+  for (int i = 0; i < func_queue.n; i++) gen_function(func_queue.d[i]);
+  emit_classes();
+  Str out = {0};
+  sput(&out, "%s%s%s", flan_runtime_ir, module_data.d ? module_data.d : "", module_funcs.d);
+  return out.d;
+}
