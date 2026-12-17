@@ -426,3 +426,5 @@ static Func *func_decl(Parser *p, Class *owner) {
   f->owner = owner;
   want(p, "def");
   f->name = name(p);
+  if (eat(p, "<")) template_params(p, &f->tparams);
+  want(p, ":");
