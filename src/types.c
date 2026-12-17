@@ -42,3 +42,5 @@ Type *resolve(Type *t, Vec *tenv, int line) {
   return r;
 }
 
+/* printable name, also used as the key of template instances */
+char *type_name(Type *t) {
