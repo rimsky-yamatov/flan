@@ -58,3 +58,4 @@ Var *find_field(Class *c, const char *name, int *off);
 void emit_classes(void);
 Val construct(Ctx *c, Class *k, Vec *args, int line);
 
+/* calls (call.c) */
