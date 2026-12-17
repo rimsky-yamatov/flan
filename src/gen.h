@@ -55,3 +55,4 @@ Class *instantiate_class(Class *c, Vec *targs, Vec *tenv, int line);
 void layout_class(Class *c);
 int is_subclass(Class *a, Class *b);
 Var *find_field(Class *c, const char *name, int *off);
+void emit_classes(void);
