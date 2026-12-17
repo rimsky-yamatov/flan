@@ -294,3 +294,7 @@ static Node *if_stmt(Parser *p) {
   Node *n = node(p, S_IF);
   n->a = expr(p);
   block(p, &n->list);
+  if (eat(p, "elif")) {
+    push(&n->alt, if_stmt(p));
+    return n;
+  }
