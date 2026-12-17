@@ -466,3 +466,4 @@ static Class *class_decl(Parser *p, int is_trait) {
   c->line = cur(p)->line;
   c->is_trait = is_trait;
   c->name = name(p);
+  if (eat(p, "<")) template_params(p, &c->tparams);
