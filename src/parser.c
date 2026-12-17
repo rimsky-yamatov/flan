@@ -214,3 +214,30 @@ static Node *primary(Parser *p) {
   return n;
 }
 
+/* member access and calls */
+static Node *postfix(Parser *p) {
+  Node *n = primary(p);
+  for (;;) {
+    Vec targs = {0};
+    if (eat(p, ".")) {
+      Node *m = node(p, E_MEMBER);
+      m->a = n;
+      m->s = name(p);
+      n = m;
+    } else if ((n->kind == E_NAME || n->kind == E_MEMBER) && template_args(p, &targs)) {
+      Node *c = node(p, E_CALL);
+      c->a = n;
+      c->targs = targs;
+      call_args(p, &c->list);
+      n = c;
+    } else if (is(p, ":") && !strcmp(p->t[p->i + 1].s, "(")) {
+      Node *c = node(p, E_CALL);
+      c->a = n;
+      call_args(p, &c->list);
+      n = c;
+    } else {
+      return n;
+    }
+  }
+}
+
