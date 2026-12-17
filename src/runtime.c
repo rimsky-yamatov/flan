@@ -29,3 +29,8 @@ const char *flan_runtime_ir =
 
 /* A string is a pointer to [length, bytes]; a list is [length, capacity, data]. */
 const char *flan_prelude =
+    "def __strnew:[int]([int]n)\n"
+    "  [int]: s <- __alloc:(n + 8)\n"
+    "  __poke:(s, n)\n"
+    "  s\n"
+    "end\n"
