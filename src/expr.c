@@ -105,3 +105,19 @@ Val gen_address(Ctx *c, Node *e) {
   return (Val){"", t_void};
 }
 
+/* weak references read as null once the object was destroyed */
+static Val check_weak(Ctx *c, Val v) {
+  if (v.t->kind != Y_CLASS || v.t->mode != M_WREF) return v;
+  int live = c->nlabel++, check = c->nlabel++, out = c->nlabel++;
+  Val slot = value(c, t_int, "slotaddr %d", c->nslot++);
+  store_at(c, slot, konst(c, t_int, 0));
+  branch(c, v, check, out);
+  label(c, check);
+  branch(c, load_at(c, offset(c, v, 8), t_bool), live, out);
+  label(c, live);
+  store_at(c, slot, v);
+  jump(c, out);
+  label(c, out);
+  return load_at(c, slot, v.t);
+}
+
