@@ -481,3 +481,16 @@ static Class *class_decl(Parser *p, int is_trait) {
   return c;
 }
 
+/* a whole source file: top-level statements form the body of main */
+Program *parse(Tok *toks) {
+  Parser p = {0};
+  p.t = toks;
+  p.prog = xalloc(sizeof *p.prog);
+  for (;;) {
+    skip_nl(&p);
+    if (cur(&p)->kind == T_EOF) return p.prog;
+    Node *s = statement(&p);
+    if (s->kind == S_DEF) push(&p.prog->funcs, s->fn);
+    else if (s->kind != S_CLASS) push(&p.prog->main, s);
+  }
+}
