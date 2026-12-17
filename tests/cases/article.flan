@@ -1,0 +1,153 @@
+## ここはコメント
+#-
+ここもコメント
+-#
+#- ここもコメント -#
+
+## 変数
+[int]: a <- 1 ## 変数定義と初期化
+[int]: b <- 2
+print:( a + b ) ## 3
+print:( a - b ) ## -1
+print:( a * b ) ## 2
+print:( a / b ) ## 0
+b = 5 ## 代入
+
+## for文, if文
+[list<string>]: strList
+strList.Append:( 'aaa' )
+strList.Append:( 'bbb' )
+strList.Append:( 'ccc' )
+for i in strList
+    if i == 'aaa'
+        print:( 'A' )
+    elif i == 'bbb'
+        print:( 'B' )
+    else
+        print:( 'X' )
+    end
+end
+
+## while文,switch文
+[int]: i
+while i <= 3
+    switch( i )
+        case 0: assert:( i == 0 )
+        case 1: assert:( i == 1 )
+        case 2: assert:( i == 2 )
+        case 3: assert:( i == 3 )
+    end
+    i += 1
+end
+
+## 関数
+def func:[string]( [int]a, [int]b, [int]c )
+    [string]a + b + c ## キャストと暗黙のreturn
+end
+assert:( func:(123, 456, 789) == '123456789' )
+
+## クラス
+class Base
+    def dump:()
+        print:( 'Base.dump' )
+    end
+end
+class A : [Base]
+    class AInner
+    end
+    [float]: m_Value
+    def @init:( [float]value = 0.0#-デフォルト引数-# )
+        m_Value <- value
+    end
+    def @del:()
+        [stringliteral]: infoStr <- [stringliteral]@typeinfo:()
+        print:( '[' + infoStr + '].@del:()' )
+    end
+    def dump:() |override|
+        print:( m_Value )
+        if false
+            print:( $this.m_Value )
+        end
+    end
+    def s_func:[int]() |static|
+        0
+    end
+    def func:[int]([int]a,[int],[int]c)
+        print:( 'func: ' + a + $arg1 + c )
+        [self].s_func:()
+    end
+    def @unittest:()
+    end
+end
+
+print:( 'staticメンバ関数呼び出し:' + [A].s_func:() )
+
+[A]: a_ins <- 1.23
+a_ins.dump:() ## 1.230000
+
+[owner:A]: owner_a <- [A].@new:( 4.56 )
+owner_a.dump:() ## 4.560000
+
+## テンプレート関数
+def templateFunc<T>:([T]param)
+    assert:( param == 10 )
+end
+templateFunc<int>:( 10 )
+
+## テンプレートクラス
+class testTemplate<T>
+    [T]: m_ValueT
+end
+[testTemplate<int>]: tInt
+assert:( tInt.m_ValueT == 0 )
+
+## トレイト
+trait named_trait
+    [string]: name <- 'no name'
+    def getName:[string]()
+        name
+    end
+    def setName:([string])
+        name = $arg0
+    end
+end
+
+class Charactor
+    has named_trait
+end
+
+[Charactor]: charactor
+charactor.setName:( 'aaa' )
+assert:( charactor.getName:() == 'aaa' )
+
+## 関数オブジェクト
+def getFuncObj:[func0_obj<int>]()
+    [int]: outerVariable <- 11
+    return def:[int]() outerVariable += 1; outerVariable end
+end
+
+[auto]: funcObj <- getFuncObj:()
+assert:( funcObj:() == 12 )
+assert:( funcObj:() == 13 )
+
+## ファイバー
+class Hoge
+    [int]: value <- 10
+end
+[Hoge]: hoge
+[fiber]: fiber <- def:()
+                        hoge.value += 1
+                        yield
+                        hoge.value += 1
+                        yield
+                        hoge.value += 1
+                  end
+assert:( hoge.value == 10 )
+fiber.resume:()
+assert:( hoge.value == 11 )
+fiber.resume:()
+assert:( hoge.value == 12 )
+fiber.resume:()
+assert:( hoge.value == 13 )
+fiber.resume:()
+assert:( hoge.value == 13 )
