@@ -255,3 +255,4 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
     return load_at(c, var_address(c, v), v->type);
   }
   case E_CAST: return cast(c, e);
+  case E_UN: return unary(c, e);
