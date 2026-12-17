@@ -34,3 +34,8 @@ void label(Ctx *c, int l) { sput(&c->body, "L%d():\n", l); }
 
 void jump(Ctx *c, int l) { ins(c, "br L%d()", l); }
 
+void branch(Ctx *c, Val cond, int yes, int no) {
+  Val b = value(c, t_bool, "ne.i64 %s, 0", cond.r);
+  ins(c, "brif %s, L%d(), L%d()", b.r, yes, no);
+}
+
