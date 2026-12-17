@@ -25,3 +25,12 @@ void gen_function(Func *f) {
     t->mode = M_REF;
     param_var(&c, "$this", t, reg++);
   }
+  for (int i = 0; i < f->params.n; i++) {
+    Param *p = f->params.d[i];
+    param_var(&c, p->name, resolve(p->type, &f->tenv, f->line), reg++);
+  }
+  gen_body(&c, &f->body);
+  ins(&c, "unreachable");
+  finish_func(&c, f->sym, reg);
+}
+
