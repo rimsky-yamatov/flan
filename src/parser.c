@@ -323,3 +323,11 @@ static Node *switch_stmt(Parser *p) {
 /* declarations, control flow, assignments and expression statements */
 static Node *statement(Parser *p) {
   Node *n;
+  if (is(p, "[")) {
+    /* a declaration is `[T]:` followed by a name */
+    int save = p->i;
+    bracket_type(p);
+    int decl = is(p, ":") && p->t[p->i + 1].kind == T_ID;
+    p->i = save;
+    if (decl) return var_decl(p);
+  }
