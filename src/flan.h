@@ -74,3 +74,5 @@ struct Class {
   Vec vtable;                         /* Func* */
   char *vsym;
 };
+typedef struct { char *name; Type *type; } Bind;
+
