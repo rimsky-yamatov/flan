@@ -140,3 +140,17 @@ Val invoke(Ctx *c, Func *f, Val *self, int n, Val *args, int line) {
     }
     av[m++] = v;
   }
+  Type *ret = resolve(f->ret, &f->tenv, line);
+  int virt = f->owner && !f->is_static && strcmp(f->name, "@init") && strcmp(f->name, "@del");
+  if (!virt) return call_named(c, ret, f->sym, m, av);
+  Val vt = load_at(c, offset(c, av[0], 0), t_int);
+  Val fp = load_at(c, offset(c, vt, 8 * f->vslot), t_int);
+  Val p = value(c, t_int, "inttoptr.ptr %s", fp.r);
+  Str s = {0}, a = {0};
+  for (int i = 0; i < m; i++) {
+    sput(&s, "%si64", i ? ", " : "");
+    sput(&a, "%s%s", i ? ", " : "", av[i].r);
+  }
+  return value(c, ret, "call_indirect %s, sig(%s) -> i64 cc=c(%s)", p.r, s.d, a.d);
+}
+
