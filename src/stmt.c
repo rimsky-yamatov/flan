@@ -40,3 +40,24 @@ static Val default_value(Ctx *c, Type *t, int line) {
   return konst(c, t, 0);
 }
 
+static void var_stmt(Ctx *c, Node *s) {
+  Type *t = resolve(s->type, &c->tenv, s->line);
+  Val v;
+  if (!s->a) {
+    if (t->kind == Y_AUTO) die(s->line, "auto needs an initialiser");
+    v = default_value(c, t, s->line);
+  } else {
+    v = gen_expr(c, s->a, t);
+    if (t->kind == Y_AUTO) t = v.t;
+    if (t->kind == Y_CLASS && t->mode == M_VALUE && v.t->kind != Y_CLASS) {
+      Vec one = {0};
+      push(&one, s->a);
+      v = construct(c, t->cls, &one, s->line);
+    } else if (t->kind == Y_CLASS && t->mode == M_VALUE && (s->a->kind == E_NAME || s->a->kind == E_MEMBER)) {
+      v = clone_object(c, convert(c, v, t, s->line));
+    } else if (t->kind == Y_FUNC && v.t->kind == Y_FUNC) {
+      t = v.t;
+    } else {
+      v = convert(c, v, t, s->line);
+    }
+  }
