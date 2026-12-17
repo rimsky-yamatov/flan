@@ -280,3 +280,4 @@ void gen_stmt(Ctx *c, Node *s) {
   case S_BREAK:
   case S_CONTINUE: break_stmt(c, s); break;
   case S_YIELD: yield_stmt(c, s); break;
+  case S_DEF: push(&prog->funcs, s->fn); declare_func(s->fn); break;
