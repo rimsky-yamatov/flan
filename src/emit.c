@@ -30,3 +30,5 @@ Val value(Ctx *c, Type *t, const char *f, ...) {
 
 Val konst(Ctx *c, Type *t, long long n) { return value(c, t, "iconst.i64 %lld", n); }
 
+void label(Ctx *c, int l) { sput(&c->body, "L%d():\n", l); }
+
