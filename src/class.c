@@ -58,3 +58,20 @@ static void add_field(Class *c, const char *name, Type *t, Node *def) {
   push(&c->fields, def);
 }
 
+/* copy the members of every `has` trait into the class */
+static void apply_traits(Class *c, Vec *fields, Vec *methods) {
+  for (int i = 0; i < c->has.n; i++) {
+    Type *ref = c->has.d[i];
+    Class *tr = find_class(ref->name);
+    if (!tr || !tr->is_trait) die(c->line, "unknown trait '%s'", ref->name);
+    Vec env = c->tenv;
+    for (int j = 0; j < tr->tparams.n && j < ref->args.n; j++) {
+      Param *tp = tr->tparams.d[j];
+      push(&env, bind(tp->name, resolve(ref->args.d[j], &c->tenv, c->line)));
+    }
+    c->tenv = env;
+    for (int j = 0; j < tr->fields.n; j++) push(fields, tr->fields.d[j]);
+    for (int j = 0; j < tr->methods.n; j++) push(methods, clone_method(tr->methods.d[j], c, &env));
+  }
+}
+
