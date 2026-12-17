@@ -388,3 +388,14 @@ static Node *statement(Parser *p) {
   return n;
 }
 
+/* `<T, U=bool>` after a function or class name */
+static void template_params(Parser *p, Vec *out) {
+  do {
+    Param *a = xalloc(sizeof *a);
+    a->name = name(p);
+    if (eat(p, "=")) a->type = type(p);
+    push(out, a);
+  } while (eat(p, ","));
+  want(p, ">");
+}
+
