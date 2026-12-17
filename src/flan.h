@@ -82,3 +82,4 @@ Program *parse(Tok *toks);
 Type *mktype(int kind, const char *name);
 
 /* code generation */
+char *compile_program(Program *p, int unittest);
