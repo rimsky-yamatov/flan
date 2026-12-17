@@ -47,3 +47,5 @@ int same_type(Type *a, Type *b);
 int convertible(Type *from, Type *to);
 Val convert(Ctx *c, Val v, Type *to, int line);
 Val to_string(Ctx *c, Val v, int line);
+Bind *bind(const char *name, Type *t);
+
