@@ -27,3 +27,4 @@ extern Vec func_queue, classes;
 
 /* emission (emit.c) */
 void ins(Ctx *c, const char *f, ...);
+Val value(Ctx *c, Type *t, const char *f, ...);
