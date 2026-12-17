@@ -14,3 +14,17 @@ void ins(Ctx *c, const char *f, ...) {
   sput(&c->body, "  %s\n", buf);
 }
 
+/* one instruction that defines a new register */
+Val value(Ctx *c, Type *t, const char *f, ...) {
+  char buf[512];
+  Val v;
+  va_list ap;
+  va_start(ap, f);
+  vsnprintf(buf, sizeof buf, f, ap);
+  va_end(ap);
+  snprintf(v.r, sizeof v.r, "%%v%d", c->nreg++);
+  v.t = t;
+  sput(&c->body, "  %s = %s\n", v.r, buf);
+  return v;
+}
+
