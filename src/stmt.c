@@ -266,3 +266,5 @@ static void break_stmt(Ctx *c, Node *s) {
   label(c, c->nlabel++);
 }
 
+void gen_stmt(Ctx *c, Node *s) {
+  switch (s->kind) {
