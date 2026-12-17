@@ -104,3 +104,7 @@ const char *flan_prelude =
     "  __pokeb:(d + 8, 46)\n"
     "  __addr:(sign + [string]whole + digits)\n"
     "end\n"
+    "def __print:([string]s)\n"
+    "  __write:(__addr:(s) + 8, __peek:(__addr:(s)))\n"
+    "  __write:(__addr:('\\n') + 8, 1)\n"
+    "end\n"
