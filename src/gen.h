@@ -23,3 +23,5 @@ struct Ctx {
 
 extern Program *prog;
 extern Str module_funcs, module_data;
+extern Vec func_queue, classes;
+
