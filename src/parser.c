@@ -10,3 +10,6 @@ static Type *type(Parser *p);
 static Class *class_decl(Parser *p, int is_trait);
 static Func *func_decl(Parser *p, Class *owner);
 
+/* token helpers */
+static Tok *cur(Parser *p) { return &p->t[p->i]; }
+
