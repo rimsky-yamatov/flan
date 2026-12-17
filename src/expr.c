@@ -135,3 +135,8 @@ static Val logical(Ctx *c, Node *e) {
   return load_at(c, slot, t_bool);
 }
 
+static Val compare(Ctx *c, const char *ir, Val a, Val b) {
+  Val r = value(c, t_bool, "%s.i64 %s, %s", ir, a.r, b.r);
+  return value(c, t_bool, "zext.i64 %s", r.r);
+}
+
