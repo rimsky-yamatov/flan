@@ -174,3 +174,11 @@ static void for_stmt(Ctx *c, Node *s) {
   loop_body(c, &s->list, out, next);
   jump(c, next);
   label(c, next);
+  Val j = load_at(c, var_address(c, idx), t_int);
+  Val inc = value(c, t_int, "add.i64 %s, %s", j.r, konst(c, t_int, 1).r);
+  store_at(c, var_address(c, idx), inc);
+  jump(c, head);
+  label(c, out);
+  c->vars.n = mark;
+}
+
