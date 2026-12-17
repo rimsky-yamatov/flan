@@ -428,3 +428,19 @@ static Func *func_decl(Parser *p, Class *owner) {
   f->name = name(p);
   if (eat(p, "<")) template_params(p, &f->tparams);
   want(p, ":");
+  if (is(p, "[")) f->ret = bracket_type(p);
+  else f->ret = mktype(Y_VOID, "void");
+  func_params(p, f);
+  while (eat(p, "|")) {
+    char *a = name(p);
+    if (!strcmp(a, "static")) f->is_static = 1;
+    else if (!strcmp(a, "override")) f->is_override = 1;
+    else die(f->line, "unknown attribute |%s|", a);
+    want(p, "|");
+  }
+  if (owner && !strcmp(f->name, "@unittest")) f->is_static = 1;
+  block(p, &f->body);
+  want(p, "end");
+  return f;
+}
+
