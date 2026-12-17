@@ -154,3 +154,10 @@ static Val float_op(Ctx *c, const char *op, Val a, Val b, int line) {
     y = t;
   }
   const char *cmp = op[0] == '=' || op[0] == '!' ? "fcmp.eq" : op[1] == '=' ? "fcmp.le" : "fcmp.lt";
+  if (!strchr("<>=!", op[0])) die(line, "operator %s is not defined for float", op);
+  Val r = value(c, t_bool, "%s.f64 %s, %s", cmp, x.r, y.r);
+  Val z = value(c, t_bool, "zext.i64 %s", r.r);
+  if (op[0] == '!') z = value(c, t_bool, "xor.i64 %s, %s", z.r, konst(c, t_int, 1).r);
+  return z;
+}
+
