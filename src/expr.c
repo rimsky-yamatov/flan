@@ -235,3 +235,6 @@ static Val name_value(Ctx *c, Node *e) {
   return check_weak(c, load_at(c, a, a.t));
 }
 
+/* `want` is a hint used by lambdas that become fibers */
+Val gen_expr(Ctx *c, Node *e, Type *want) {
+  switch (e->kind) {
