@@ -30,3 +30,6 @@ static Var *capture(Ctx *c, const char *name) {
   return v;
 }
 
+/* top-level variables are globals, visible to every function */
+static Vec globals;
+
