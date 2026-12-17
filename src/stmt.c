@@ -279,3 +279,4 @@ void gen_stmt(Ctx *c, Node *s) {
   case S_RETURN: return_stmt(c, s->a, s->line); break;
   case S_BREAK:
   case S_CONTINUE: break_stmt(c, s); break;
+  case S_YIELD: yield_stmt(c, s); break;
