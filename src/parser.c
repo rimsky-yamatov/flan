@@ -35,3 +35,10 @@ static char *name(Parser *p) {
 
 static void skip_nl(Parser *p) { while (cur(p)->kind == T_NL) p->i++; }
 
+static Node *node(Parser *p, int kind) {
+  Node *n = xalloc(sizeof *n);
+  n->kind = kind;
+  n->line = cur(p)->line;
+  return n;
+}
+
