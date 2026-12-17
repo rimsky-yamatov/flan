@@ -74,3 +74,17 @@ Val gen_lambda(Ctx *parent, Node *e, Type *want) {
   c.ret = resolve(f->ret, &c.tenv, f->line);
   c.nslot = 1; /* slot 0 holds the object */
   ins(&c, "store.i64 %s, %%p0", value(&c, t_int, "slotaddr 0").r);
+  if (c.is_fiber) {
+    ins(&c, "br dispatch()");
+    sput(&c.body, "start():\n");
+  }
+  for (int i = 0; i < f->params.n; i++) {
+    Param *p = f->params.d[i];
+    param_var(&c, p->name, resolve(p->type, &c.tenv, f->line), i + 1);
+  }
+  gen_body(&c, &f->body);
+  ins(&c, "unreachable");
+  if (c.is_fiber) fiber_dispatch(&c);
+  finish_func(&c, sym, f->params.n + 1);
+
+  Val size = konst(parent, t_int, 24 + 8 * c.nenv);
