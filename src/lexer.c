@@ -72,3 +72,10 @@ static void number(Lexer *l) {
   emit(l, kind, b, (int)(l->p - b));
 }
 
+/* identifiers may start with `$` ($this, $args) or `@` (@init, @new) */
+static void identifier(Lexer *l) {
+  const char *b = l->p++;
+  while (isalnum((unsigned char)*l->p) || *l->p == '_' || (unsigned char)*l->p >= 0x80) l->p++;
+  emit(l, T_ID, b, (int)(l->p - b));
+}
+
