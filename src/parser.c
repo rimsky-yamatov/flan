@@ -56,3 +56,6 @@ static void type_args(Parser *p, Vec *out) {
   want(p, ">");
 }
 
+/* a type as written inside [ ] or < >; returns NULL if this is not one */
+static Type *type(Parser *p) {
+  int mode = M_VALUE;
