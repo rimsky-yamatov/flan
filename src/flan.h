@@ -14,3 +14,4 @@ char *fmt(const char *f, ...);
 void die(int line, const char *f, ...);
 typedef struct { void **d; int n, cap; } Vec;
 void push(Vec *v, void *p);
+typedef struct { char *d; size_t n, cap; } Str;
