@@ -280,3 +280,9 @@ static Node *binary(Parser *p, int min) {
 
 static Node *expr(Parser *p) { return binary(p, 1); }
 
+/* `[type]: name <- init` */
+static Node *var_decl(Parser *p) {
+  Node *n = node(p, S_VAR);
+  n->type = bracket_type(p);
+  want(p, ":");
+  n->s = name(p);
