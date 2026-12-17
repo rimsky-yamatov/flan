@@ -12,3 +12,4 @@
 void *xalloc(size_t n);
 char *fmt(const char *f, ...);
 void die(int line, const char *f, ...);
+typedef struct { void **d; int n, cap; } Vec;
