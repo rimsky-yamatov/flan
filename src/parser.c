@@ -339,3 +339,12 @@ static Node *statement(Parser *p) {
     want(p, "end");
     return n;
   }
+  if (eat(p, "for")) {
+    n = node(p, S_FOR);
+    n->s = name(p);
+    want(p, "in");
+    n->a = expr(p);
+    block(p, &n->list);
+    want(p, "end");
+    return n;
+  }
