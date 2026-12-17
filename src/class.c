@@ -11,3 +11,12 @@ Class *find_class(const char *name) {
   return NULL;
 }
 
+static Func *clone_method(Func *f, Class *owner, Vec *tenv) {
+  Func *g = xalloc(sizeof *g);
+  *g = *f;
+  g->owner = owner;
+  g->sym = NULL;
+  g->tenv = *tenv;
+  return g;
+}
+
