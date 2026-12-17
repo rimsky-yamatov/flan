@@ -99,3 +99,22 @@ static void call_args(Parser *p, Vec *out) {
   want(p, ")");
 }
 
+/* try to read `<types>` followed by `:(` ; rewinds on failure */
+static int template_args(Parser *p, Vec *out) {
+  int save = p->i;
+  if (!eat(p, "<")) return 0;
+  for (;;) {
+    int k = cur(p)->kind;
+    if (k != T_ID) break;
+    Type *t = type(p);
+    if (!t) break;
+    push(out, t);
+    if (eat(p, ",")) continue;
+    if (eat(p, ">") && is(p, ":")) return 1;
+    break;
+  }
+  p->i = save;
+  out->n = 0;
+  return 0;
+}
+
