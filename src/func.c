@@ -88,3 +88,17 @@ Val gen_lambda(Ctx *parent, Node *e, Type *want) {
   finish_func(&c, sym, f->params.n + 1);
 
   Val size = konst(parent, t_int, 24 + 8 * c.nenv);
+  Val obj = call_named(parent, t_int, "rt_alloc", 1, &size);
+  Val fp = value(parent, t_int, "globaladdr @%s", sym);
+  store_at(parent, offset(parent, obj, 0), value(parent, t_int, "ptrtoint.i64 %s", fp.r));
+  for (int i = 0; i < c.captures.n; i++) {
+    Var *outer = c.captures.d[i], *inner = c.capfields.d[i];
+    Val x = load_at(parent, var_address(parent, outer), outer->type);
+    store_at(parent, offset(parent, obj, 24 + 8 * inner->idx), x);
+  }
+  Type *t = mktype(c.is_fiber ? Y_FIBER : Y_FUNC, c.is_fiber ? "fiber" : "func_obj");
+  push(&t->args, c.ret);
+  obj.t = t;
+  return obj;
+}
+
