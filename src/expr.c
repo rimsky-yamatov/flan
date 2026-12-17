@@ -140,3 +140,17 @@ static Val compare(Ctx *c, const char *ir, Val a, Val b) {
   return value(c, t_bool, "zext.i64 %s", r.r);
 }
 
+static Val float_op(Ctx *c, const char *op, Val a, Val b, int line) {
+  Val x = value(c, t_float, "bitcast.f64 %s", a.r), y = value(c, t_float, "bitcast.f64 %s", b.r);
+  const char *arith = !strcmp(op, "+") ? "fadd" : !strcmp(op, "-") ? "fsub" : !strcmp(op, "*") ? "fmul"
+                      : !strcmp(op, "/") ? "fdiv" : NULL;
+  if (arith) {
+    Val r = value(c, t_float, "%s.f64 %s, %s", arith, x.r, y.r);
+    return value(c, t_float, "bitcast.i64 %s", r.r);
+  }
+  if (op[0] == '>') {
+    Val t = x;
+    x = y;
+    y = t;
+  }
+  const char *cmp = op[0] == '=' || op[0] == '!' ? "fcmp.eq" : op[1] == '=' ? "fcmp.le" : "fcmp.lt";
