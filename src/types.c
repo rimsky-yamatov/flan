@@ -49,3 +49,9 @@ char *type_name(Type *t) {
   return t->name ? t->name : "?";
 }
 
+int is_subclass(Class *a, Class *b) {
+  for (; a; a = a->base)
+    if (a == b) return 1;
+  return 0;
+}
+
