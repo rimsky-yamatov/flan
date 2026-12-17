@@ -359,3 +359,8 @@ static Node *statement(Parser *p) {
     n->cls = class_decl(p, 0);
     return n;
   }
+  if (eat(p, "trait")) {
+    n = node(p, S_CLASS);
+    n->cls = class_decl(p, 1);
+    return n;
+  }
