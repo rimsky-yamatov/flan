@@ -121,3 +121,17 @@ static Val check_weak(Ctx *c, Val v) {
   return load_at(c, slot, v.t);
 }
 
+static Val logical(Ctx *c, Node *e) {
+  int rhs = c->nlabel++, out = c->nlabel++;
+  Val slot = value(c, t_int, "slotaddr %d", c->nslot++);
+  Val a = convert(c, gen_expr(c, e->a, t_bool), t_bool, e->line);
+  store_at(c, slot, a);
+  if (e->s[0] == '&') branch(c, a, rhs, out);
+  else branch(c, a, out, rhs);
+  label(c, rhs);
+  store_at(c, slot, convert(c, gen_expr(c, e->b, t_bool), t_bool, e->line));
+  jump(c, out);
+  label(c, out);
+  return load_at(c, slot, t_bool);
+}
+
