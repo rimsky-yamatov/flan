@@ -239,3 +239,4 @@ static Val name_value(Ctx *c, Node *e) {
 Val gen_expr(Ctx *c, Node *e, Type *want) {
   switch (e->kind) {
   case E_INT: return konst(c, t_int, e->i);
+  case E_BOOL: return konst(c, t_bool, e->i);
