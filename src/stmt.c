@@ -33,3 +33,10 @@ static Val clone_object(Ctx *c, Val v) {
 static Val default_value(Ctx *c, Type *t, int line) {
   if (t->kind == Y_STR) return str_lit(c, "", 0);
   if (t->kind == Y_LIST) return call_named(c, t, "f___listnew", 0, NULL);
+  if (t->kind == Y_CLASS && t->mode == M_VALUE) {
+    Vec none = {0};
+    return construct(c, t->cls, &none, line);
+  }
+  return konst(c, t, 0);
+}
+
