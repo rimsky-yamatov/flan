@@ -175,3 +175,17 @@ static Val int_op(Ctx *c, const char *op, Val a, Val b, int line) {
   return a;
 }
 
+static Val binary_values(Ctx *c, const char *op, Val a, Val b, int line) {
+  if (!strcmp(op, ":==")) return compare(c, "eq", a, b);
+  if (!strcmp(op, ":!=")) return compare(c, "ne", a, b);
+  if (a.t->kind == Y_STR || b.t->kind == Y_STR) {
+    Val two[2] = {to_string(c, a, line), to_string(c, b, line)};
+    if (!strcmp(op, "+")) return call_named(c, t_str, "f___cat", 2, two);
+    if (a.t->kind != b.t->kind) die(line, "cannot compare string with another type");
+    if (!strcmp(op, "==")) return call_named(c, t_bool, "f___streq", 2, two);
+    if (!strcmp(op, "!=")) {
+      Val r = call_named(c, t_bool, "f___streq", 2, two);
+      return value(c, t_bool, "xor.i64 %s, %s", r.r, konst(c, t_int, 1).r);
+    }
+    die(line, "operator %s is not defined for strings", op);
+  }
