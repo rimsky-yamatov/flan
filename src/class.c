@@ -163,3 +163,22 @@ void emit_classes(void) {
   }
 }
 
+static void init_fields(Ctx *c, Class *k, Val obj) {
+  for (int i = 0; i < k->layout.n; i++) {
+    Var *v = k->layout.d[i];
+    Node *d = k->fields.d[i];
+    Val x;
+    Vec env = c->tenv;
+    c->tenv = k->tenv;
+    if (d->a) x = convert(c, gen_expr(c, d->a, v->type), v->type, d->line);
+    else if (v->type->kind == Y_STR) x = str_lit(c, "", 0);
+    else if (v->type->kind == Y_LIST) x = call_named(c, v->type, "f___listnew", 0, NULL);
+    else if (v->type->kind == Y_CLASS && v->type->mode == M_VALUE) {
+      Vec none = {0};
+      x = construct(c, v->type->cls, &none, d->line);
+    } else x = konst(c, v->type, 0);
+    c->tenv = env;
+    store_at(c, offset(c, obj, 16 + 8 * i), x);
+  }
+}
+
