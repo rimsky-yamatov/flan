@@ -39,3 +39,5 @@ void branch(Ctx *c, Val cond, int yes, int no) {
   ins(c, "brif %s, L%d(), L%d()", b.r, yes, no);
 }
 
+Val load_at(Ctx *c, Val addr, Type *t) { return value(c, t, "load.i64 %s", addr.r); }
+
