@@ -62,3 +62,11 @@ Val str_lit(Ctx *c, const char *s, int len) {
   return value(c, t_str, "ptrtoint.i64 %s", p.r);
 }
 
+/* direct call; all arguments and the result are i64 */
+Val call_named(Ctx *c, Type *t, const char *nm, int n, Val *args) {
+  Str a = {0};
+  sput(&a, "%s", "");
+  for (int i = 0; i < n; i++) sput(&a, "%s%s", i ? ", " : "", args[i].r);
+  return value(c, t, "call @%s(%s)", nm, a.d);
+}
+
