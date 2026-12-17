@@ -30,3 +30,9 @@ typedef struct Class Class;
 struct Type { int kind, mode; char *name; Vec args; Class *cls; };
 
 /* syntax tree */
+enum {
+  E_INT, E_FLOAT, E_STR, E_BOOL, E_NULL, E_NAME, E_THIS, E_SELF, E_ARGS, E_CAST, E_UN, E_BIN,
+  E_CALL, E_MEMBER, E_TYPE, E_LAMBDA,
+  S_VAR, S_ASSIGN, S_SWAP, S_EXPR, S_IF, S_WHILE, S_FOR, S_SWITCH, S_RETURN, S_BREAK,
+  S_CONTINUE, S_YIELD, S_DEF, S_CLASS
+};
