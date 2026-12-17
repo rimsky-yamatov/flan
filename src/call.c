@@ -263,3 +263,13 @@ static void methods_named(Class *k, const char *nm, Vec *out) {
     }
 }
 
+static Val call_method(Ctx *c, Node *e, Class *k, Val *self, const char *nm, int want_static) {
+  Vec cands = {0};
+  Val av[32];
+  methods_named(k, nm, &cands);
+  if (!cands.n) die(e->line, "%s has no method '%s'", k->name, nm);
+  int n = gen_args(c, &e->list, av);
+  Func *f = select_func(&cands, n, av, want_static, &e->targs, &c->tenv, e->line);
+  return invoke(c, f, self, n, av, e->line);
+}
+
