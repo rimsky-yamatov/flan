@@ -216,3 +216,19 @@ static void switch_stmt(Ctx *c, Node *s) {
   c->vars.n = mark;
 }
 
+/* emit `ret`, then open an unreachable block for any code that follows */
+static void return_value(Ctx *c, Val v) {
+  if (c->is_fiber) {
+    Val a = value(c, t_int, "slotaddr 0");
+    Val env = load_at(c, a, t_int);
+    store_at(c, offset(c, env, 16), konst(c, t_int, 1));
+  }
+  if (c->is_main) {
+    Val w = value(c, t_int, "trunc.i32 %s", v.r);
+    ins(c, "ret %s", w.r);
+  } else {
+    ins(c, "ret %s", v.r);
+  }
+  label(c, c->nlabel++);
+}
+
