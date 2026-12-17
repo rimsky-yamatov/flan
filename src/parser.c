@@ -303,3 +303,20 @@ static Node *if_stmt(Parser *p) {
   return n;
 }
 
+/* switch with `case v: ...` and `default: ...`; no fallthrough */
+static Node *switch_stmt(Parser *p) {
+  Node *n = node(p, S_SWITCH);
+  n->a = expr(p);
+  skip_nl(p);
+  while (is(p, "case") || is(p, "default")) {
+    Node *c = node(p, S_IF);
+    if (eat(p, "case")) c->a = expr(p);
+    else p->i++;
+    want(p, ":");
+    block(p, &c->list);
+    push(&n->list, c);
+  }
+  want(p, "end");
+  return n;
+}
+
