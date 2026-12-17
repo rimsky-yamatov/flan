@@ -61,3 +61,4 @@ Val construct(Ctx *c, Class *k, Vec *args, int line);
 /* calls (call.c) */
 void declare_func(Func *f);
 Func *select_func(Vec *cands, int n, Val *args, int want_static, Vec *targs, Vec *tenv, int line);
+Val invoke(Ctx *c, Func *f, Val *self, int n, Val *args, int line);
