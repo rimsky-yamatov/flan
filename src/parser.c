@@ -298,3 +298,8 @@ static Node *if_stmt(Parser *p) {
     push(&n->alt, if_stmt(p));
     return n;
   }
+  if (eat(p, "else")) block(p, &n->alt);
+  want(p, "end");
+  return n;
+}
+
