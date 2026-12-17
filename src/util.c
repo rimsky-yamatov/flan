@@ -42,3 +42,19 @@ void push(Vec *v, void *p) {
   v->d[v->n++] = p;
 }
 
+/* printf-append to a growable string. */
+void sput(Str *s, const char *f, ...) {
+  va_list ap, bp;
+  va_start(ap, f);
+  va_copy(bp, ap);
+  int n = vsnprintf(NULL, 0, f, ap);
+  va_end(ap);
+  if (s->n + (size_t)n + 1 > s->cap) {
+    s->cap = (s->n + (size_t)n + 1) * 2;
+    s->d = realloc(s->d, s->cap);
+    if (!s->d) die(0, "out of memory");
+  }
+  vsnprintf(s->d + s->n, (size_t)n + 1, f, bp);
+  va_end(bp);
+  s->n += (size_t)n;
+}
