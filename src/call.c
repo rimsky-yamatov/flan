@@ -199,3 +199,7 @@ static int builtin(Ctx *c, Node *e, const char *nm, Val *out) {
     *out = konst(c, t_void, 0);
     return 1;
   }
+  if (!strcmp(nm, "__alloc") || !strcmp(nm, "__exit") || !strcmp(nm, "__peek") || !strcmp(nm, "__poke") ||
+      !strcmp(nm, "__peekb") || !strcmp(nm, "__pokeb") || !strcmp(nm, "__write") || !strcmp(nm, "__addr"))
+    n = gen_args(c, &e->list, a);
+  if (n < 0) return 0;
