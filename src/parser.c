@@ -376,3 +376,15 @@ static Node *statement(Parser *p) {
   }
   n = node(p, S_EXPR);
   n->a = expr(p);
+  if (is(p, "<=>") || is(p, ":<=>")) {
+    n->kind = S_SWAP;
+    n->s = p->t[p->i++].s;
+    n->b = expr(p);
+  } else if (is(p, "=") || is(p, "<-") || is(p, ":=") || is(p, "+=") || is(p, "-=") || is(p, "*=") || is(p, "/=") || is(p, "%=")) {
+    n->kind = S_ASSIGN;
+    n->s = p->t[p->i++].s;
+    n->b = expr(p);
+  }
+  return n;
+}
+
