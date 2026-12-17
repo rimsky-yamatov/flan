@@ -53,3 +53,17 @@ static Func *specialise(Func *f, int n, Val *args, Vec *targs, Vec *tenv, int li
   return instance(f, &env);
 }
 
+/* `def w:[r](<hoge>)`: take the parameter list of a matching `hoge` */
+static Func *borrow(Func *f, int n, Val *args, int line) {
+  Vec cands = {0};
+  for (int i = 0; i < prog->funcs.n; i++) {
+    Func *g = prog->funcs.d[i];
+    if (!strcmp(g->name, f->borrow)) push(&cands, g);
+  }
+  Vec none = {0};
+  Func *target = select_func(&cands, n, args, 0, NULL, &none, line);
+  Str key = {0};
+  sput(&key, "%p", (void *)f);
+  for (int i = 0; i < n; i++) sput(&key, ",%s", type_name(args[i].t));
+  for (int i = 0; i < instances.n; i += 2)
+    if (!strcmp(instances.d[i], key.d)) return instances.d[i + 1];
