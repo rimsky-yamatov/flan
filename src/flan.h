@@ -84,3 +84,5 @@ Type *mktype(int kind, const char *name);
 /* code generation */
 char *compile_program(Program *p, int unittest);
 extern const char *flan_prelude;
+extern const char *flan_runtime_ir;
+#endif
