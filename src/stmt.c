@@ -29,3 +29,5 @@ static Val clone_object(Ctx *c, Val v) {
   return call_named(c, v.t, "f___clone", 2, two);
 }
 
+/* the value of a variable declared without an initialiser */
+static Val default_value(Ctx *c, Type *t, int line) {
