@@ -210,3 +210,9 @@ static void switch_stmt(Ctx *c, Node *s) {
     jump(c, out);
     label(c, no);
   }
+  if (dflt) gen_block(c, &dflt->list);
+  jump(c, out);
+  label(c, out);
+  c->vars.n = mark;
+}
+
