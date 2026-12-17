@@ -98,3 +98,20 @@ static int cost(Func *f, int n, Val *args) {
   return sum;
 }
 
+/* pick the cheapest matching overload; want_static < 0 accepts both */
+Func *select_func(Vec *cands, int n, Val *args, int want_static, Vec *targs, Vec *tenv, int line) {
+  Func *best = NULL;
+  int bc = 1 << 30;
+  const char *nm = cands->n ? ((Func *)cands->d[0])->name : "?";
+  for (int i = 0; i < cands->n; i++) {
+    Func *f = cands->d[i];
+    if (f->owner && want_static >= 0 && f->is_static != want_static && strcmp(f->name, "@init")) continue;
+    if (f->borrow) f = borrow(f, n, args, line);
+    else if (f->tparams.n) f = specialise(f, n, args, targs, tenv, line);
+    if (!f) continue;
+    int k = cost(f, n, args);
+    if (k >= 0 && k < bc) {
+      best = f;
+      bc = k;
+    }
+  }
