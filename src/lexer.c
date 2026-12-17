@@ -97,3 +97,34 @@ static void punct(Lexer *l) {
   l->p++;
 }
 
+/* Newlines end statements except inside parentheses or brackets. */
+Tok *lex(const char *src) {
+  Lexer l = {0};
+  l.p = src;
+  l.line = 1;
+  while (*l.p) {
+    unsigned char c = (unsigned char)*l.p;
+    if (c == '\n') {
+      if (!l.depth) emit(&l, T_NL, "\n", 1);
+      l.line++;
+      l.p++;
+    } else if (isspace(c)) {
+      l.p++;
+    } else if (c == '#' && l.p[1] == '-') {
+      block_comment(&l);
+    } else if (c == '#') {
+      while (*l.p && *l.p != '\n') l.p++;
+    } else if (c == '\'' || c == '"') {
+      string_lit(&l);
+    } else if (isdigit(c)) {
+      number(&l);
+    } else if (isalpha(c) || c == '_' || c == '$' || c == '@' || c >= 0x80) {
+      identifier(&l);
+    } else {
+      punct(&l);
+    }
+  }
+  emit(&l, T_NL, "\n", 1);
+  emit(&l, T_EOF, "", 0);
+  return l.t;
+}
