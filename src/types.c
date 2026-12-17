@@ -34,3 +34,11 @@ Type *resolve(Type *t, Vec *tenv, int line) {
     r->cls = k;
     return r;
   }
+  if (!t->args.n) return t;
+  Type *r = xalloc(sizeof *r);
+  *r = *t;
+  memset(&r->args, 0, sizeof r->args);
+  for (int i = 0; i < t->args.n; i++) push(&r->args, resolve(t->args.d[i], tenv, line));
+  return r;
+}
+
