@@ -29,3 +29,4 @@ typedef struct Type Type;
 typedef struct Class Class;
 struct Type { int kind, mode; char *name; Vec args; Class *cls; };
 
+/* syntax tree */
