@@ -79,3 +79,21 @@ static void identifier(Lexer *l) {
   emit(l, T_ID, b, (int)(l->p - b));
 }
 
+static void punct(Lexer *l) {
+  static const char *ops[] = {":<=>", "<=>", ":==", ":!=", ":=", "<-", "==", "!=", "<=", ">=",
+                              "+=", "-=", "*=", "/=", "%=", "&&", "||", NULL};
+  for (int i = 0; ops[i]; i++) {
+    size_t n = strlen(ops[i]);
+    if (!strncmp(l->p, ops[i], n)) {
+      emit(l, T_PUNCT, l->p, (int)n);
+      l->p += n;
+      return;
+    }
+  }
+  if (!strchr("()[]<>+-*/%=!.,:;|", *l->p)) die(l->line, "unexpected character '%c'", *l->p);
+  if (*l->p == '(' || *l->p == '[') l->depth++;
+  if ((*l->p == ')' || *l->p == ']') && l->depth) l->depth--;
+  emit(l, *l->p == ';' ? T_NL : T_PUNCT, l->p, 1);
+  l->p++;
+}
+
