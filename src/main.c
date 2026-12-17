@@ -67,3 +67,18 @@ static Program *load(const char *path) {
   return user;
 }
 
+/* IR text -> module -> object -> executable, all inside Raicho */
+static void build(const char *ir, const Target *t, int optimise, const char *out) {
+  rch_diag_list *diags = NULL;
+  rch_module *m = rch_text_parse(rch_host_default(), ir, strlen(ir), &diags);
+  if (!m) {
+    report(diags, "internal IR error");
+    exit(1);
+  }
+  if (rch_verify(m, RCH_VERIFY_FULL, &diags) != RCH_OK) {
+    report(diags, "internal IR verification error");
+    exit(1);
+  }
+  rch_pipeline *p = rch_pipeline_parse(optimise ? "FULL" : "O0");
+  rch_obj *obj = NULL;
+  unsigned opts = RCH_OPT_NO_DEBUG | RCH_OPT_NO_UNWIND;
