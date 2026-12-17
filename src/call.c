@@ -29,3 +29,18 @@ static Func *instance(Func *f, Vec *env) {
   return g;
 }
 
+/* bind template parameters from explicit arguments, argument types, defaults */
+static Func *specialise(Func *f, int n, Val *args, Vec *targs, Vec *tenv, int line) {
+  Vec env = f->tenv;
+  int base = env.n;
+  Type *bound[16] = {0};
+  if (f->tparams.n > 16) die(line, "too many template parameters");
+  for (int i = 0; targs && i < targs->n && i < f->tparams.n; i++) bound[i] = resolve(targs->d[i], tenv, line);
+  for (int i = 0; i < f->params.n && i < n; i++) {
+    Param *p = f->params.d[i];
+    for (int j = 0; j < f->tparams.n; j++) {
+      Param *tp = f->tparams.d[j];
+      if (!bound[j] && p->type->kind == Y_NAME && !strcmp(p->type->name, tp->name)) bound[j] = args[i].t;
+    }
+  }
+  env.n = base;
