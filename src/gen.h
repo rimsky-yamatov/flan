@@ -45,3 +45,4 @@ Type *resolve(Type *t, Vec *tenv, int line);
 char *type_name(Type *t);
 int same_type(Type *a, Type *b);
 int convertible(Type *from, Type *to);
+Val convert(Ctx *c, Val v, Type *to, int line);
