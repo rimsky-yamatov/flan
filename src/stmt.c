@@ -144,3 +144,17 @@ static void while_stmt(Ctx *c, Node *s) {
   label(c, out);
 }
 
+/* `for x in list` or `for i in n` */
+static void for_stmt(Ctx *c, Node *s) {
+  int head = c->nlabel++, body = c->nlabel++, next = c->nlabel++, out = c->nlabel++;
+  int mark = c->vars.n;
+  Val src = gen_expr(c, s->a, NULL);
+  int list = src.t->kind == Y_LIST;
+  if (!list && src.t->kind != Y_INT) die(s->line, "for needs a list or an int");
+  Var *seq = declare_var(c, " seq", src.t), *idx = declare_var(c, " idx", t_int);
+  Var *it = declare_var(c, s->s, list && src.t->args.n ? src.t->args.d[0] : t_int);
+  store_at(c, var_address(c, seq), src);
+  store_at(c, var_address(c, idx), konst(c, t_int, 0));
+  jump(c, head);
+  label(c, head);
+  Val i = load_at(c, var_address(c, idx), t_int);
