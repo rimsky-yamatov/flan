@@ -48,3 +48,24 @@ Var *lookup(Ctx *c, const char *name) {
   return NULL;
 }
 
+/* locals of a fiber live in its object so they survive `yield` */
+Var *declare_var(Ctx *c, const char *name, Type *t) {
+  Var *v = xalloc(sizeof *v);
+  v->name = fmt("%s", name);
+  v->type = t;
+  if (c->is_main) {
+    v->where = V_GLOBAL;
+    v->idx = nglobals++;
+    sput(&module_data, "global @g%d: [8 x i8] align=8\n", v->idx);
+    push(&globals, v);
+  } else if (c->is_fiber) {
+    v->where = V_ENV;
+    v->idx = c->nenv++;
+  } else {
+    v->where = V_SLOT;
+    v->idx = c->nslot++;
+  }
+  push(&c->vars, v);
+  return v;
+}
+
