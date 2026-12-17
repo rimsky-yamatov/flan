@@ -224,3 +224,20 @@ static int builtin(Ctx *c, Node *e, const char *nm, Val *out) {
   return 1;
 }
 
+/* call a function object: the closure itself is the first argument */
+static Val call_closure(Ctx *c, Node *e, Val fo) {
+  Val av[33];
+  Str s = {0}, a = {0};
+  int n = gen_args(c, &e->list, av);
+  Val fp = load_at(c, offset(c, fo, 0), t_int);
+  Val p = value(c, t_int, "inttoptr.ptr %s", fp.r);
+  sput(&s, "i64");
+  sput(&a, "%s", fo.r);
+  for (int i = 0; i < n; i++) {
+    sput(&s, ", i64");
+    sput(&a, ", %s", av[i].r);
+  }
+  Type *ret = fo.t->args.n ? fo.t->args.d[0] : t_void;
+  return value(c, ret, "call_indirect %s, sig(%s) -> i64 cc=c(%s)", p.r, s.d, a.d);
+}
+
