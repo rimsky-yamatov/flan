@@ -24,3 +24,7 @@ static int eat(Parser *p, const char *s) {
   return 1;
 }
 
+static void want(Parser *p, const char *s) {
+  if (!eat(p, s)) die(cur(p)->line, "expected '%s' near '%s'", s, cur(p)->kind == T_NL ? "end of line" : cur(p)->s);
+}
+
