@@ -52,3 +52,4 @@ struct Node {
   Func *fn;
   Class *cls;
 };
+typedef struct { char *name; Type *type; Node *def; } Param;
