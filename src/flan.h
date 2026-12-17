@@ -53,3 +53,14 @@ struct Node {
   Class *cls;
 };
 typedef struct { char *name; Type *type; Node *def; } Param;
+struct Func {
+  char *name;
+  Type *ret;
+  Vec params, body, tparams;  /* Param*, Node*, Param* (template params) */
+  char *borrow;               /* <name> forwarding template */
+  int is_static, is_override, line, emitted;
+  Class *owner;
+  char *sym;                  /* IR symbol */
+  Vec tenv;                   /* Bind* for instantiations */
+  int vslot;
+};
