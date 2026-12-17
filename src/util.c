@@ -7,3 +7,16 @@ void *xalloc(size_t n) {
   return p;
 }
 
+/* printf into a fresh string. */
+char *fmt(const char *f, ...) {
+  va_list ap, bp;
+  va_start(ap, f);
+  va_copy(bp, ap);
+  int n = vsnprintf(NULL, 0, f, ap);
+  va_end(ap);
+  char *s = xalloc((size_t)n + 1);
+  vsnprintf(s, (size_t)n + 1, f, bp);
+  va_end(bp);
+  return s;
+}
+
