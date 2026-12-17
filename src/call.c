@@ -291,3 +291,32 @@ static Val call_static(Ctx *c, Node *e, Type *t, const char *nm) {
   return call_method(c, e, t->cls, NULL, nm, 1);
 }
 
+/* `obj.name:()` on lists, fibers and objects */
+static Val call_member(Ctx *c, Node *e) {
+  Node *m = e->a;
+  if (m->a->kind == E_TYPE) return call_static(c, e, resolve(m->a->type, &c->tenv, e->line), m->s);
+  if (m->a->kind == E_SELF) {
+    if (!c->cls) die(e->line, "[self] outside a class");
+    Type *t = mktype(Y_CLASS, c->cls->name);
+    t->cls = c->cls;
+    return call_static(c, e, t, m->s);
+  }
+  Val o = gen_expr(c, m->a, NULL);
+  if (o.t->kind == Y_FIBER && !strcmp(m->s, "resume")) return resume(c, o);
+  if (o.t->kind == Y_LIST) {
+    Val av[32];
+    int n = gen_args(c, &e->list, av);
+    Type *el = o.t->args.n ? o.t->args.d[0] : t_int;
+    if (!strcmp(m->s, "Append") && n == 1) {
+      Val two[2] = {o, convert(c, av[0], el, e->line)};
+      call_named(c, t_void, "f___append", 2, two);
+      return konst(c, t_void, 0);
+    }
+    if (!strcmp(m->s, "Count") && !n) return load_at(c, offset(c, o, 0), t_int);
+    if (!strcmp(m->s, "At") && n == 1) {
+      Val two[2] = {o, av[0]};
+      Val p = call_named(c, t_int, "f___at", 2, two);
+      return load_at(c, offset(c, p, 0), el);
+    }
+    die(e->line, "unknown list method '%s'", m->s);
+  }
