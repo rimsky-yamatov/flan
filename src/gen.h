@@ -39,3 +39,4 @@ Val str_lit(Ctx *c, const char *s, int len);
 Val call_named(Ctx *c, Type *t, const char *nm, int n, Val *args);
 void finish_func(Ctx *c, const char *sym, int nparams);
 
+/* types (types.c) */
