@@ -40,3 +40,15 @@ static void usage(void) {
   exit(2);
 }
 
+static char *read_file(const char *path) {
+  FILE *f = fopen(path, "rb");
+  if (!f) die(0, "cannot open %s", path);
+  Str s = {0};
+  char buf[4096];
+  size_t n;
+  sput(&s, "%s", "");
+  while ((n = fread(buf, 1, sizeof buf, f)) > 0) sput(&s, "%.*s", (int)n, buf);
+  fclose(f);
+  return s.d;
+}
+
