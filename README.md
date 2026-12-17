@@ -36,3 +36,10 @@ build/flanc --target x86_64-windows examples/fizzbuzz.flan -o fizzbuzz.exe
 
 生成する実行ファイルに外部のアセンブラ、リンカ、libc は不要です。
 
+## コンパイラ自体のクロスビルド
+
+```sh
+pip install ziglang
+sh scripts/dist.sh        # dist/<triple>/flanc
+```
+
