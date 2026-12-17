@@ -273,3 +273,5 @@ static Val call_method(Ctx *c, Node *e, Class *k, Val *self, const char *nm, int
   return invoke(c, f, self, n, av, e->line);
 }
 
+/* `[T].@new:()`, `[T].@typeinfo:()` and static calls */
+static Val call_static(Ctx *c, Node *e, Type *t, const char *nm) {
