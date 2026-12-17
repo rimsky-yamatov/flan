@@ -41,3 +41,4 @@ void finish_func(Ctx *c, const char *sym, int nparams);
 
 /* types (types.c) */
 extern Type *t_int, *t_float, *t_bool, *t_str, *t_void, *t_null;
+Type *resolve(Type *t, Vec *tenv, int line);
