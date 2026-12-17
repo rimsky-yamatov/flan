@@ -48,3 +48,13 @@ Class *instantiate_class(Class *c, Vec *targs, Vec *tenv, int line) {
   return k;
 }
 
+static void add_field(Class *c, const char *name, Type *t, Node *def) {
+  Var *v = xalloc(sizeof *v);
+  v->name = fmt("%s", name);
+  v->type = t;
+  v->idx = c->layout.n;
+  v->owned = def ? def->line : 0;
+  push(&c->layout, v);
+  push(&c->fields, def);
+}
+
