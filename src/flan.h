@@ -10,3 +10,4 @@
 
 /* util */
 void *xalloc(size_t n);
+char *fmt(const char *f, ...);
