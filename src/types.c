@@ -45,3 +45,7 @@ Type *resolve(Type *t, Vec *tenv, int line) {
 /* printable name, also used as the key of template instances */
 char *type_name(Type *t) {
   if (t->kind == Y_LIST && t->args.n) return fmt("list<%s>", type_name(t->args.d[0]));
+  if (t->kind == Y_FUNC && t->args.n) return fmt("%s<%s>", t->name, type_name(t->args.d[0]));
+  return t->name ? t->name : "?";
+}
+
