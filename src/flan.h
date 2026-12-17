@@ -37,3 +37,4 @@ enum {
   S_CONTINUE, S_YIELD, S_DEF, S_CLASS
 };
 typedef struct Node Node;
+typedef struct Func Func;
