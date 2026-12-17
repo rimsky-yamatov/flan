@@ -1,0 +1,21 @@
+class Shape
+    def area:[float]()
+        0.0
+    end
+    def show:()
+        print:( 'area = ' + area:() )
+    end
+end
+
+class Circle : [Shape]
+    [float]: r
+    def @init:( [float]radius )
+        r <- radius
+    end
+    def area:[float]() |override|
+        3.14159 * r * r
+    end
+end
+
+[ref:Shape]: s <- [Circle].@new:( 2 )
+s.show:()
