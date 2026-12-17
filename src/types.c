@@ -15,3 +15,22 @@ Bind *bind(const char *name, Type *t) {
 
 /* turn a written type into a concrete one, substituting template parameters */
 Type *resolve(Type *t, Vec *tenv, int line) {
+  if (t->kind == Y_NAME) {
+    for (int i = tenv ? tenv->n - 1 : -1; i >= 0; i--) {
+      Bind *b = tenv->d[i];
+      if (!strcmp(b->name, t->name)) {
+        Type *r = xalloc(sizeof *r);
+        *r = *b->type;
+        if (t->mode != M_VALUE) r->mode = t->mode;
+        return r;
+      }
+    }
+    Class *k = find_class(t->name);
+    if (!k) die(line, "unknown type '%s'", t->name);
+    if (k->tparams.n) k = instantiate_class(k, &t->args, tenv, line);
+    layout_class(k);
+    Type *r = mktype(Y_CLASS, k->name);
+    r->mode = t->mode;
+    r->cls = k;
+    return r;
+  }
