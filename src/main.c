@@ -59,3 +59,11 @@ static void report(rch_diag_list *d, const char *what) {
     fprintf(stderr, "flan: %s: %s %s\n", what, rch_diag_code(d, i), rch_diag_message(d, i));
 }
 
+/* prelude first so that user line numbers stay those of the user file */
+static Program *load(const char *path) {
+  Program *lib = parse(lex(flan_prelude));
+  Program *user = parse(lex(read_file(path)));
+  for (int i = 0; i < lib->funcs.n; i++) push(&user->funcs, lib->funcs.d[i]);
+  return user;
+}
+
