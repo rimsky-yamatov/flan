@@ -11,3 +11,17 @@ static void param_var(Ctx *c, const char *name, Type *t, int reg) {
   ins(c, "store.i64 %s, %%p%d", var_address(c, v).r, reg);
 }
 
+void gen_function(Func *f) {
+  Ctx c = {0};
+  c.fn = f;
+  c.cls = f->owner;
+  c.tenv = f->tenv;
+  c.brk = c.cont = -1;
+  c.ret = resolve(f->ret, &f->tenv, f->line);
+  int reg = 0;
+  if (f->owner && !f->is_static) {
+    Type *t = mktype(Y_CLASS, f->owner->name);
+    t->cls = f->owner;
+    t->mode = M_REF;
+    param_var(&c, "$this", t, reg++);
+  }
