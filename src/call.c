@@ -115,3 +115,7 @@ Func *select_func(Vec *cands, int n, Val *args, int want_static, Vec *targs, Vec
       bc = k;
     }
   }
+  if (!best) die(line, "no matching function '%s' for %d argument(s)", nm, n);
+  return best;
+}
+
