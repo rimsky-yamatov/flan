@@ -444,3 +444,5 @@ static Func *func_decl(Parser *p, Class *owner) {
   return f;
 }
 
+/* one declaration inside a class or trait body */
+static void member(Parser *p, Class *c) {
