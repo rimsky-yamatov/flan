@@ -44,3 +44,12 @@ static Func *specialise(Func *f, int n, Val *args, Vec *targs, Vec *tenv, int li
     }
   }
   env.n = base;
+  for (int j = 0; j < f->tparams.n; j++) {
+    Param *tp = f->tparams.d[j];
+    if (!bound[j] && tp->type) bound[j] = resolve(tp->type, &env, line);
+    if (!bound[j]) return NULL;
+    push(&env, bind(tp->name, bound[j]));
+  }
+  return instance(f, &env);
+}
+
