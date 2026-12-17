@@ -67,3 +67,4 @@ Val gen_call(Ctx *c, Node *e);
 /* expressions, statements, lambdas */
 Val gen_expr(Ctx *c, Node *e, Type *want);
 Val gen_address(Ctx *c, Node *e);
+Var *lookup(Ctx *c, const char *name);
