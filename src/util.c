@@ -32,3 +32,13 @@ void die(int line, const char *f, ...) {
   exit(1);
 }
 
+/* Append to a growable pointer array. */
+void push(Vec *v, void *p) {
+  if (v->n == v->cap) {
+    v->cap = v->cap ? v->cap * 2 : 8;
+    v->d = realloc(v->d, (size_t)v->cap * sizeof *v->d);
+    if (!v->d) die(0, "out of memory");
+  }
+  v->d[v->n++] = p;
+}
+
