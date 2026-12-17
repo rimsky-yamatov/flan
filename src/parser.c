@@ -13,3 +13,8 @@ static Func *func_decl(Parser *p, Class *owner);
 /* token helpers */
 static Tok *cur(Parser *p) { return &p->t[p->i]; }
 
+static int is(Parser *p, const char *s) {
+  Tok *t = cur(p);
+  return (t->kind == T_PUNCT || t->kind == T_ID) && !strcmp(t->s, s);
+}
+
