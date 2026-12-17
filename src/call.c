@@ -324,3 +324,21 @@ static Val call_member(Ctx *c, Node *e) {
   return call_method(c, e, o.t->cls, &o, m->s, 0);
 }
 
+/* dispatch on the shape of the callee */
+Val gen_call(Ctx *c, Node *e) {
+  Node *f = e->a;
+  Val av[32], out;
+  if (f->kind == E_MEMBER) return call_member(c, e);
+  if (f->kind != E_NAME) return call_closure(c, e, gen_expr(c, f, NULL));
+  if (lookup(c, f->s)) return call_closure(c, e, gen_expr(c, f, NULL));
+  if (builtin(c, e, f->s, &out)) return out;
+  Vec cands = {0};
+  if (c->cls) methods_named(c->cls, f->s, &cands);
+  if (cands.n) {
+    Var *self = lookup(c, "$this");
+    Val sv;
+    if (self) sv = load_at(c, var_address(c, self), self->type);
+    int n = gen_args(c, &e->list, av);
+    Func *m = select_func(&cands, n, av, self ? -1 : 1, &e->targs, &c->tenv, e->line);
+    return invoke(c, m, self ? &sv : NULL, n, av, e->line);
+  }
