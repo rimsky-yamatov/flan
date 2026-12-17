@@ -27,3 +27,5 @@ const char *flan_runtime_ir =
     "  ret %r\n"
     "}\n";
 
+/* A string is a pointer to [length, bytes]; a list is [length, capacity, data]. */
+const char *flan_prelude =
