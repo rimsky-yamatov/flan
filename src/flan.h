@@ -36,3 +36,4 @@ enum {
   S_VAR, S_ASSIGN, S_SWAP, S_EXPR, S_IF, S_WHILE, S_FOR, S_SWITCH, S_RETURN, S_BREAK,
   S_CONTINUE, S_YIELD, S_DEF, S_CLASS
 };
+typedef struct Node Node;
