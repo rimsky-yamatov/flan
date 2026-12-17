@@ -66,3 +66,19 @@ static void var_stmt(Ctx *c, Node *s) {
   store_at(c, var_address(c, var), v);
 }
 
+/* `=` writes through references; `:=` rebinds them */
+static void assign_stmt(Ctx *c, Node *s) {
+  Val addr = gen_address(c, s->a);
+  Type *t = addr.t;
+  if (!strcmp(s->s, ":=")) {
+    store_at(c, addr, convert(c, gen_expr(c, s->b, t), t, s->line));
+    return;
+  }
+  if (!strcmp(s->s, "<-")) {
+    /* initialising a member: value objects are copied, references bound */
+    Val v = convert(c, gen_expr(c, s->b, t), t, s->line);
+    if (t->kind == Y_CLASS && t->mode == M_VALUE && (s->b->kind == E_NAME || s->b->kind == E_MEMBER))
+      v = clone_object(c, v);
+    store_at(c, addr, v);
+    return;
+  }
