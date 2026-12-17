@@ -13,3 +13,5 @@ Bind *bind(const char *name, Type *t) {
   return b;
 }
 
+/* turn a written type into a concrete one, substituting template parameters */
+Type *resolve(Type *t, Vec *tenv, int line) {
