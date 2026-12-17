@@ -5,3 +5,15 @@
 で紹介されているものをもとにした独自実装で、原作者とは関係ありません。
 バックエンドには [Raicho](https://github.com/raicho-ir/raicho) を使います。
 
+## ビルド
+
+C11 コンパイラだけで動きます。
+
+```sh
+git submodule update --init
+make                      # build/flanc
+make test
+```
+
+CMake でもビルドできます (`cmake -B build && cmake --build build`)。
+
