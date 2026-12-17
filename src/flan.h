@@ -17,3 +17,4 @@ void push(Vec *v, void *p);
 typedef struct { char *d; size_t n, cap; } Str;
 void sput(Str *s, const char *f, ...);
 
+/* lexer */
