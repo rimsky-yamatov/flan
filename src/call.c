@@ -154,3 +154,22 @@ Val invoke(Ctx *c, Func *f, Val *self, int n, Val *args, int line) {
   return value(c, ret, "call_indirect %s, sig(%s) -> i64 cc=c(%s)", p.r, s.d, a.d);
 }
 
+/* evaluate arguments, expanding `$args` to all parameters */
+static int gen_args(Ctx *c, Vec *list, Val *av) {
+  int n = 0;
+  for (int i = 0; i < list->n; i++) {
+    Node *e = list->d[i];
+    if (e->kind == E_ARGS) {
+      if (!c->fn) die(e->line, "$args outside a function");
+      for (int j = 0; j < c->fn->params.n && n < 32; j++) {
+        Var *v = lookup(c, ((Param *)c->fn->params.d[j])->name);
+        av[n++] = load_at(c, var_address(c, v), v->type);
+      }
+    } else {
+      if (n >= 32) die(e->line, "too many arguments");
+      av[n++] = gen_expr(c, e, NULL);
+    }
+  }
+  return n;
+}
+
