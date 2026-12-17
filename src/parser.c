@@ -59,3 +59,21 @@ static void type_args(Parser *p, Vec *out) {
 /* a type as written inside [ ] or < >; returns NULL if this is not one */
 static Type *type(Parser *p) {
   int mode = M_VALUE;
+  if (eat(p, "owner")) mode = M_OWNER;
+  else if (eat(p, "ref")) mode = M_REF;
+  else if (eat(p, "wref")) mode = M_WREF;
+  if (mode != M_VALUE) want(p, ":");
+  if (cur(p)->kind != T_ID) return NULL;
+  char *n = name(p);
+  Type *t;
+  if (!strcmp(n, "int")) t = mktype(Y_INT, n);
+  else if (!strcmp(n, "float")) t = mktype(Y_FLOAT, n);
+  else if (!strcmp(n, "bool")) t = mktype(Y_BOOL, n);
+  else if (!strcmp(n, "string") || !strcmp(n, "stringliteral")) t = mktype(Y_STR, n);
+  else if (!strcmp(n, "void")) t = mktype(Y_VOID, n);
+  else if (!strcmp(n, "auto")) t = mktype(Y_AUTO, n);
+  else if (!strcmp(n, "fiber")) t = mktype(Y_FIBER, n);
+  else if (!strcmp(n, "list")) t = mktype(Y_LIST, n);
+  else if (!strncmp(n, "func", 4) && strstr(n, "_obj")) t = mktype(Y_FUNC, n);
+  else t = mktype(Y_NAME, n);
+  t->mode = mode;
