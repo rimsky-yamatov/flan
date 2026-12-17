@@ -41,3 +41,5 @@ void branch(Ctx *c, Val cond, int yes, int no) {
 
 Val load_at(Ctx *c, Val addr, Type *t) { return value(c, t, "load.i64 %s", addr.r); }
 
+void store_at(Ctx *c, Val addr, Val v) { ins(c, "store.i64 %s, %s", addr.r, v.r); }
+
