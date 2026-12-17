@@ -69,3 +69,11 @@ Var *declare_var(Ctx *c, const char *name, Type *t) {
   return v;
 }
 
+Val var_address(Ctx *c, Var *v) {
+  if (v->where == V_SLOT) return value(c, t_int, "slotaddr %d", v->idx);
+  if (v->where == V_GLOBAL) return value(c, t_int, "globaladdr @g%d", v->idx);
+  Val a = value(c, t_int, "slotaddr 0");
+  Val env = load_at(c, a, t_int);
+  return offset(c, env, 24 + 8 * v->idx);
+}
+
