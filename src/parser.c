@@ -354,3 +354,8 @@ static Node *statement(Parser *p) {
     n->fn = func_decl(p, NULL);
     return n;
   }
+  if (eat(p, "class")) {
+    n = node(p, S_CLASS);
+    n->cls = class_decl(p, 0);
+    return n;
+  }
