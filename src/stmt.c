@@ -258,3 +258,11 @@ static void yield_stmt(Ctx *c, Node *s) {
   sput(&c->body, "R%d():\n", state);
 }
 
+static void break_stmt(Ctx *c, Node *s) {
+  int to = s->kind == S_BREAK ? c->brk : c->cont;
+  if (to < 0) die(s->line, "break/continue outside a loop");
+  destroy_from(c, c->loopmark, NULL);
+  jump(c, to);
+  label(c, c->nlabel++);
+}
+
