@@ -9,3 +9,4 @@
 #include <string.h>
 
 /* util */
+void *xalloc(size_t n);
