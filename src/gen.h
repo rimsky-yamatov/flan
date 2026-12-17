@@ -34,3 +34,4 @@ void jump(Ctx *c, int l);
 void branch(Ctx *c, Val cond, int yes, int no);
 Val load_at(Ctx *c, Val addr, Type *t);
 void store_at(Ctx *c, Val addr, Val v);
+Val offset(Ctx *c, Val base, long long off);
