@@ -369,3 +369,10 @@ static Node *statement(Parser *p) {
     if (cur(p)->kind != T_NL && !is(p, "end")) n->a = expr(p);
     return n;
   }
+  if (is(p, "break") || is(p, "continue") || is(p, "yield")) {
+    n = node(p, is(p, "break") ? S_BREAK : is(p, "continue") ? S_CONTINUE : S_YIELD);
+    p->i++;
+    return n;
+  }
+  n = node(p, S_EXPR);
+  n->a = expr(p);
