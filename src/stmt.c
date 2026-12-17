@@ -1,3 +1,26 @@
 /* stmt.c - statements */
 #include "gen.h"
 
+/* run @del for the value and owner objects declared since `mark` */
+void destroy_from(Ctx *c, int mark, Var *keep) {
+  for (int i = c->vars.n - 1; i >= mark; i--) {
+    Var *v = c->vars.d[i];
+    if (v == keep || !v->owned || v->type->kind != Y_CLASS) continue;
+    Func *del = NULL;
+    for (Class *k = v->type->cls; k && !del; k = k->base)
+      for (int j = 0; j < k->methods.n; j++) {
+        Func *f = k->methods.d[j];
+        if (!strcmp(f->name, "@del")) del = f;
+      }
+    if (!del) continue;
+    Val o = load_at(c, var_address(c, v), v->type);
+    int live = c->nlabel++, out = c->nlabel++;
+    branch(c, o, live, out);
+    label(c, live);
+    invoke(c, del, &o, 0, NULL, del->line);
+    store_at(c, offset(c, o, 8), konst(c, t_int, 0));
+    jump(c, out);
+    label(c, out);
+  }
+}
+
