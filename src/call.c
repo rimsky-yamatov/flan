@@ -173,3 +173,8 @@ static int gen_args(Ctx *c, Vec *list, Val *av) {
   return n;
 }
 
+/* builtins used by the runtime and `print` / `assert` */
+static int builtin(Ctx *c, Node *e, const char *nm, Val *out) {
+  Val a[32];
+  if (strncmp(nm, "__", 2) && strcmp(nm, "print") && strcmp(nm, "assert")) return 0;
+  int n = -1;
