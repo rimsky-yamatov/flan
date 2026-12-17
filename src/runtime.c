@@ -108,3 +108,7 @@ const char *flan_prelude =
     "  __write:(__addr:(s) + 8, __peek:(__addr:(s)))\n"
     "  __write:(__addr:('\\n') + 8, 1)\n"
     "end\n"
+    "def __fail:([int]line)\n"
+    "  __print:('assertion failed at line ' + line)\n"
+    "  __exit:(1)\n"
+    "end\n"
