@@ -241,3 +241,4 @@ Val gen_expr(Ctx *c, Node *e, Type *want) {
   case E_INT: return konst(c, t_int, e->i);
   case E_BOOL: return konst(c, t_bool, e->i);
   case E_NULL: return konst(c, t_null, 0);
+  case E_STR: return str_lit(c, e->s, e->len);
