@@ -70,3 +70,4 @@ Val gen_address(Ctx *c, Node *e);
 Var *lookup(Ctx *c, const char *name);
 Var *declare_var(Ctx *c, const char *name, Type *t);
 Val var_address(Ctx *c, Var *v);
+void gen_stmt(Ctx *c, Node *s);
