@@ -26,3 +26,4 @@ extern Str module_funcs, module_data;
 extern Vec func_queue, classes;
 
 /* emission (emit.c) */
+void ins(Ctx *c, const char *f, ...);
