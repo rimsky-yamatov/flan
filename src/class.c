@@ -146,3 +146,20 @@ Var *find_field(Class *c, const char *name, int *off) {
   return NULL;
 }
 
+/* one read-only vtable per class, filled by relocations */
+void emit_classes(void) {
+  for (int i = 0; i < classes.n; i++) {
+    Class *c = classes.d[i];
+    if (!c->laid_out || c->is_trait) continue;
+    int n = c->vtable.n ? c->vtable.n : 1;
+    sput(&module_data, "global @%s: [%d x i8] align=8 = bytes(\"", c->vsym, n * 8);
+    for (int j = 0; j < n * 8; j++) sput(&module_data, "00");
+    sput(&module_data, "\")");
+    for (int j = 0; j < c->vtable.n; j++) {
+      Func *f = c->vtable.d[j];
+      sput(&module_data, " reloc(%d, @%s, 0)", j * 8, f->sym);
+    }
+    sput(&module_data, "\n");
+  }
+}
+
