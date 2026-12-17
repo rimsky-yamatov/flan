@@ -118,3 +118,13 @@ static int template_args(Parser *p, Vec *out) {
   return 0;
 }
 
+/* block of statements up to one of the terminators */
+static void block(Parser *p, Vec *out) {
+  for (;;) {
+    skip_nl(p);
+    if (is(p, "end") || is(p, "elif") || is(p, "else") || is(p, "case") || is(p, "default")) return;
+    if (cur(p)->kind == T_EOF) die(cur(p)->line, "missing 'end'");
+    push(out, statement(p));
+  }
+}
+
