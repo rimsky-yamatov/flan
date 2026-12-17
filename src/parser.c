@@ -128,3 +128,10 @@ static void block(Parser *p, Vec *out) {
   }
 }
 
+/* `def:[ret](params) body end` used as a value */
+static Node *lambda(Parser *p) {
+  Node *n = node(p, E_LAMBDA);
+  Func *f = xalloc(sizeof *f);
+  f->line = n->line;
+  want(p, "def");
+  want(p, ":");
