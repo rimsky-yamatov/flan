@@ -84,3 +84,24 @@ static int same_signature(Func *a, Func *b) {
   return 1;
 }
 
+/* assign vtable slots, reusing the slot of an overridden method */
+static void build_vtable(Class *c) {
+  if (c->base)
+    for (int i = 0; i < c->base->vtable.n; i++) push(&c->vtable, c->base->vtable.d[i]);
+  for (int i = 0; i < c->methods.n; i++) {
+    Func *f = c->methods.d[i];
+    declare_func(f);
+    if (f->is_static || f->tparams.n || f->borrow) continue;
+    int slot = -1;
+    for (int j = 0; j < c->vtable.n; j++)
+      if (same_signature(c->vtable.d[j], f)) slot = j;
+    if (slot < 0) {
+      if (f->is_override) die(f->line, "'%s' is marked override but overrides nothing", f->name);
+      slot = c->vtable.n;
+      push(&c->vtable, f);
+    }
+    c->vtable.d[slot] = f;
+    f->vslot = slot;
+  }
+}
+
